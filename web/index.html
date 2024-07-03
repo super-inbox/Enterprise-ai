@@ -19,8 +19,8 @@
         <script src="sweetalert2.min.js"></script>
         <link rel="stylesheet" href="sweetalert2.min.css">
         <!-- SweertAlertPopUp -->
-        
-    
+    <!-- <script src="https://platform.linkedin.com/en_US/build/in.js"></script> -->
+    <script type="text/javascript" src="https://platform.linkedin.com/in.js"></script>
 </head>
 
 <body>
@@ -41,6 +41,11 @@
                             <input type="button" class="submit" value="Next" onclick="goToEmailPage()">
                         </form>
                     </div>
+                     <div class="get-start-area">
+                        <form class="form-inline">
+                            <button id="linkedin-login-btn" class="submit">Login with LinkedIn</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -55,6 +60,28 @@
         localStorage.setItem("user_interest", text);
         window.location.href = "email.html?data=" + encodeURIComponent(text);
       }
+     </script>
+     <script>
+      window.addEventListener('load', function() {
+          IN.init({
+            apiLocation: "en_US", // Replace with your preferred language code (optional)
+            clientId: "868p9dqdalsjzv",
+            redirectUri: "https://superinbox.com/auth/linkedin/staging",
+            scopes: ["r_liteprofile", "r_emailaddress"] // Request minimal permissions (optional)
+          });
+
+        document.getElementById('linkedin-login-btn').addEventListener('click', function() {
+          IN.login(function(data) {
+            if (data.authCode) {
+              // User has logged in successfully
+              // Send the authorization code to your server for access token exchange
+              console.log('Authorization Code:', data.authCode);
+            } else {
+              console.log('User has cancelled the login process.');
+            }
+          });
+        });
+    });
     </script>
 </body>
 </html>
