@@ -40,7 +40,7 @@ def send_email(recipient_email):
 
         # Send the email
         server.sendmail(sender_email, recipient_email, msg.as_string())
-        print('Email sent successfully!')
+        print('Email sent successfully to receivers!')
 
 # custom options
 my_options = {
