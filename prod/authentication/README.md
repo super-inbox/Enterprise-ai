@@ -1,18 +1,23 @@
-# sampleLinkedInFlask
+# Authentication
 This project sets up a basic Flask web application that allows users to log in using their LinkedIn accounts through OAuth 2.0, retrieves user data from LinkedIn's API, and restricts access to certain routes to authenticated users only. 
 
 The core functionalities are user authentication, session management, and access control to different parts of the application.
 
 ## How to run
 
-1. Clone from this repo
-
-   `git clone (https://github.com/pdelteil/sampleLinkedInFlask.git)`
+1. Create and activate virtual environment
    
+   `python3 -m venv .venv`
+   `source .venv/bin/activate`
+
 2. Install requirements
    `pip install -r requirements.txt`
 
-3. Create and app, get client_ID and secret_id from Linkedin. [(Step by step guide)](https://www.linkedin.com/pulse/how-get-signin-linkedin-work-taric-andrade/)
+3. Downgrade the version of Werkzeug
+	`pip install Werkzeug==2.2.2`
+
+4. Run the sampe script using python3
+	`python3 sample.py`
    
 
 # Screenshots 
