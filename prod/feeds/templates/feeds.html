@@ -10,8 +10,10 @@
             font-family: Arial, sans-serif;
             padding: 20px;
         }
-        .article-block {
-            margin-bottom: 30px;
+        .article-block, .event-block {
+            width: 90%; /* Reduced width for both article and event blocks */
+            margin: 0 auto; /* Center the blocks */
+            margin-bottom: 15px;
             border: 1px solid #ddd;
             border-radius: 8px;
             overflow: hidden;
@@ -19,16 +21,26 @@
             display: flex;
             justify-content: space-between; /* Aligns items within the block */
         }
-        .article-block:hover {
+        .article-block:hover, .event-block:hover {
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         }
+        .article-content, .event-content {
+            flex: 1; /* Allow content to take available space */
+            width: 400px; /* Fixed width for article images */
+            padding: 5px;
+        }
         .article-image {
-            width: 300px;
-            height: auto;
-            margin-right: 20px;
+            width: 300px; /* Fixed width for article images */
+            height: auto; /* Maintain aspect ratio */
+        }
+        .event-image {
+            width: 400px; /* Fixed width for event images */
+            height: auto; /* Maintain aspect ratio */
+            max-height: 200px; /* Set a maximum height for the event image */
+            margin-right: 0; /* Remove right margin */
         }
         .publisher-logo {
-            width: 50px;
+            width: 40px;
             height: auto;
             margin-right: 10px;
         }
@@ -39,25 +51,91 @@
         .article-description {
             color: #555;
         }
+        .event-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 15px; /* Margin for spacing below the image */
+        }
+        .event-articles {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end; /* Align articles to the right */
+        }
+        .event-articles .article-block {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: flex-end; /* Align article content to the right */
+            width: 100%; /* Increase width of the article block */
+            margin-left: 0; /* Remove left margin */
+        }
+        .event-articles .article-content {
+            padding: 10px;
+            width: calc(100%); /* Adjust width to account for logo and padding */
+        }
+        .event-articles .article-title {
+            font-size: 1rem;
+        }
+        .event-articles .article-description {
+            font-size: 0.9rem;
+        }
+        .subscribe-button {
+            background-color: #007bff; /* Bootstrap primary color */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px; /* Space above the button */
+        }
+        .subscribe-button:hover {
+            background-color: #0056b3; /* Darker shade on hover */
+        }
     </style>
 </head>
 <body>
-    <h1 class="text-center">Personalized for You</h1>
+    <h1 class="text-center">Your News Feed</h1>
 
     <div class="container">
         {% for feed in feeds %}
-        <div class="article-block">
-            <div class="p-3">
-                <div class="d-flex align-items-center mb-2">
-                    <img src="{{ feed.publisher_logo }}" alt="Publisher Logo" class="publisher-logo">
-                    <span class="text-muted">{{ feed.publisher }}</span>
+            {% if feed.type == 'article' %}
+                <div class="article-block">
+                    <div class="article-content">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{{ feed.publisher_logo }}" alt="Publisher Logo" class="publisher-logo">
+                            <span class="text-muted">{{ feed.publisher }}</span>
+                        </div>
+                        <h2 class="article-title">{{ feed.title }}</h2>
+                        <p class="article-description">{{ feed.content }}</p>
+                        <a href="{{ feed.link }}" class="btn btn-primary">Read More</a>
+                    </div>
+                    <img src="{{ feed.image_url }}" alt="Article Image" class="article-image">
                 </div>
-                <h2 class="article-title">{{ feed.title }}</h2>
-                <p class="article-description">{{ feed.content }}</p>
-                <a href="{{ feed.link }}" class="btn btn-primary">Read More</a>
-            </div>
-            <img src="{{ feed.image_url }}" alt="Article Image" class="article-image">
-        </div>
+            {% elif feed.type == 'event' %}
+                <div class="event-block">
+                    <div class="event-content">
+                        <img src="{{ feed.image_url }}" alt="Event Image" class="event-image">
+                        <a href="{{ feed.link }}"><h2 class="event-title">{{ feed.event_title }}</h2></a> <!-- Event title is now clickable -->
+                        <a href="{{ feed.subscribe_link }}" class="subscribe-button">Subscribe</a> <!-- Subscribe button -->
+                    </div>
+                    <div class="event-articles">
+                        {% for article in feed.articles %}
+                            <div class="article-block">
+                                <div class="article-content">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <img src="{{ article.publisher_logo }}" alt="Publisher Logo" class="publisher-logo">
+                                        <span class="text-muted">{{ article.publisher }}</span>
+                                    </div>
+                                    <a href="{{ article.link }}"><h3 class="article-title">{{ article.title }}</h3></a> <!-- Article title is now clickable -->
+                                    <!-- Removed article content display -->
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
         {% endfor %}
     </div>
 
