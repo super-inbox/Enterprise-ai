@@ -88,5 +88,18 @@
       <p>A top soccer player has signed a new contract that makes him the highest-paid player in the league.</p>
     </div>
   </div>
+
+      <h1>Blog Posts</h1>
+    <ul>
+        {% for post in posts %}
+        <li>
+            <h2>{{ post.title | title }}</h2>
+            <p>{{ post.content }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('index') }}">Back to Home</a>
+
 </body>
 </html>

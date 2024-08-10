@@ -6,13 +6,12 @@
 </head>
 <body>
     <h1>Welcome to SuperInbox!</h1>
-    
-    <a style="text-decoration: none;">
-        <button onclick="location.href='feeds.html'" style="background-color: #0077B5; color: white; border: none; padding: 10px 20px; cursor: pointer;">
+        <a href="{{ url_for('auth.login') }}">
+        <button id="linkedin-login-button" style="background-color: #0077B5; color: white; border: none; padding: 10px 20px; cursor: pointer;">
             <img src="static/images/icons8-linkedin-48.png" alt="LinkedIn Icon" style="vertical-align: middle; margin-right: 10px;">
             Login with LinkedIn
         </button>
-    </a>
+        </a>
     <br>
     <br>
     <form action="/feeds" method="get">

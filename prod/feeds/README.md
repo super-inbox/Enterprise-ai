@@ -8,16 +8,14 @@ The core functionalities are user authentication, session management, and access
 1. Create and activate virtual environment
    
    `python3 -m venv .venv`
+
    `source .venv/bin/activate`
 
 2. Install requirements
    `pip install -r requirements.txt`
 
-3. Downgrade the version of Werkzeug
-	`pip install Werkzeug==2.2.2`
-
 4. Run the sampe script using python3
-	`python3 sample.py`
+	`python3 app.py`
    
 
 # Screenshots 
@@ -37,7 +35,6 @@ Login screen
 When the user is authenticated:
 
 <img src="https://github.com/pdelteil/sampleLinkedInFlask/assets/20244863/964ea7f3-b0f3-438d-a3f5-0fa1e6d957fc" width="400">
-
 
 
 
