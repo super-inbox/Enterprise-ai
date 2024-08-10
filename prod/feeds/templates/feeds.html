@@ -1,105 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>News Feed</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 20px;
-    }
-    
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    
-    .news-cluster {
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      padding: 10px;
-      margin-bottom: 20px;
-    }
-    
-    .news-cluster h2 {
-      margin-top: 0;
-    }
-    
-    .news-item {
-      margin-bottom: 10px;
-    }
-    
-    .news-item h3 {
-      margin: 0;
-    }
-    
-    .news-item p {
-      margin: 5px 0 0 0;
-      color: #666;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Feeds</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .article-block {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+            display: flex;
+            justify-content: space-between; /* Aligns items within the block */
+        }
+        .article-block:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .article-image {
+            width: 300px;
+            height: auto;
+            margin-right: 20px;
+        }
+        .publisher-logo {
+            width: 50px;
+            height: auto;
+            margin-right: 10px;
+        }
+        .article-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .article-description {
+            color: #555;
+        }
+    </style>
 </head>
 <body>
-  <h1>News Feed</h1>
-  
-  <div class="news-cluster">
-    <h2>Top Stories</h2>
-    
-    <div class="news-item">
-      <h3>Breaking News: Earthquake hits California</h3>
-      <p>A powerful earthquake struck California, causing widespread damage and power outages.</p>
-    </div>
-    
-    <div class="news-item">
-      <h3>New COVID-19 variant detected in Asia</h3>
-      <p>Health officials are closely monitoring a new variant of the COVID-19 virus that has been detected in several Asian countries.</p>
-    </div>
-    
-    <div class="news-item">
-      <h3>Tech giant announces major acquisition</h3>
-      <p>A leading tech company has announced plans to acquire a smaller competitor in a multi-billion dollar deal.</p>
-    </div>
-  </div>
-  
-  <div class="news-cluster">
-    <h2>Business</h2>
-    
-    <div class="news-item">
-      <h3>Stock market rallies after strong earnings reports</h3>
-      <p>The stock market surged higher as several major companies reported better-than-expected quarterly earnings.</p>
-    </div>
-    
-    <div class="news-item">
-      <h3>Retail sales decline amid economic uncertainty</h3>
-      <p>Retail sales fell last month as consumers tightened their spending amid concerns about the economy.</p>
-    </div>
-  </div>
-  
-  <div class="news-cluster">
-    <h2>Sports</h2>
-    
-    <div class="news-item">
-      <h3>NBA playoffs heat up with exciting matchups</h3>
-      <p>The NBA playoffs are in full swing, with several high-profile matchups taking place this week.</p>
-    </div>
-    
-    <div class="news-item">
-      <h3>Soccer star signs record-breaking contract</h3>
-      <p>A top soccer player has signed a new contract that makes him the highest-paid player in the league.</p>
-    </div>
-  </div>
+    <h1 class="text-center">Personalized for You</h1>
 
-      <h1>Blog Posts</h1>
-    <ul>
-        {% for post in posts %}
-        <li>
-            <h2>{{ post.title | title }}</h2>
-            <p>{{ post.content }}</p>
-        </li>
+    <div class="container">
+        {% for feed in feeds %}
+        <div class="article-block">
+            <div class="p-3">
+                <div class="d-flex align-items-center mb-2">
+                    <img src="{{ feed.publisher_logo }}" alt="Publisher Logo" class="publisher-logo">
+                    <span class="text-muted">{{ feed.publisher }}</span>
+                </div>
+                <h2 class="article-title">{{ feed.title }}</h2>
+                <p class="article-description">{{ feed.content }}</p>
+                <a href="{{ feed.link }}" class="btn btn-primary">Read More</a>
+            </div>
+            <img src="{{ feed.image_url }}" alt="Article Image" class="article-image">
+        </div>
         {% endfor %}
-    </ul>
+    </div>
 
-    <a href="{{ url_for('index') }}">Back to Home</a>
-
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 </body>
 </html>
