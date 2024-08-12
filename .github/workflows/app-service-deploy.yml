@@ -22,6 +22,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    needs: sparse-checkout
 
     steps:
     - name: Set up Python version
@@ -47,7 +48,7 @@ jobs:
         source venv/bin/activate
         ls
         pwd
-        pip install -r ~/src/web_app/requirements.txt
+        pip install -r ./src/web_app/requirements.txt
 
     # Optional: Add a step to run tests here (e.g., using pytest)
 
