@@ -17,7 +17,7 @@ jobs:
     - name: Checkout code with sparse checkout
       uses: actions/checkout@v4
       with:
-        sparse-checkout: 'src/web_app'  # Specify the subdirectory to check out
+        sparse-checkout: '~/src/web_app'  # Specify the subdirectory to check out
         sparse-checkout-cone-mode: false  # Disable cone mode to include files outside the specified directory
 
   build:
@@ -45,7 +45,9 @@ jobs:
     - name: Install dependencies
       run: |
         source venv/bin/activate
-        pip install -r requirements.txt
+        ls
+        pwd
+        pip install -r ~/src/web_app/requirements.txt
 
     # Optional: Add a step to run tests here (e.g., using pytest)
 
