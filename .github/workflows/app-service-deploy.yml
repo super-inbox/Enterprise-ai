@@ -10,22 +10,13 @@ on:
       - master
 
 jobs:
-  sparse-checkout:
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout code with sparse checkout
-      uses: actions/checkout@v4
-      with:
-        sparse-checkout: |
-          src/web_app
-        sparse-checkout-cone-mode: false  # Disable cone mode to include files outside the specified directory
-
   build:
     runs-on: ubuntu-latest
-    needs: sparse-checkout
 
     steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
     - name: Set up Python version
       uses: actions/setup-python@v2
       with:
