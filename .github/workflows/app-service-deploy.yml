@@ -72,7 +72,7 @@ jobs:
     - name: Set SCM_DO_BUILD_DURING_DEPLOYMENT
       uses: azure/appservice-settings@v1
       with:
-        app-name: ${{ secrets.AZURE_WEBAPP_NAME }}  # Your Azure App Service name
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}  # Your Azure App Service name
         app-settings-json: '[
           {
             "name": "SCM_DO_BUILD_DURING_DEPLOYMENT",
