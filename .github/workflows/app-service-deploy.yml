@@ -1,0 +1,87 @@
+name: Build and Deploy Python App to Azure Web App
+
+env:
+  AZURE_WEBAPP_NAME: superinbox  # Set this to your application's name
+  PYTHON_VERSION: '3.11'  # Set this to the Python version to use
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  sparse-checkout:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code with sparse checkout
+      uses: actions/checkout@v4
+      with:
+        sparse-checkout: 'src/web_app'  # Specify the subdirectory to check out
+        sparse-checkout-cone-mode: false  # Disable cone mode to include files outside the specified directory
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Set up Python version
+      uses: actions/setup-python@v2
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Create and start virtual environment
+      run: |
+        python -m venv venv
+        source venv/bin/activate
+
+    - name: Set up dependency caching for faster installs
+      uses: actions/cache@v2
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install dependencies
+      run: |
+        source venv/bin/activate
+        pip install -r requirements.txt
+
+    # Optional: Add a step to run tests here (e.g., using pytest)
+
+    - name: Zip artifact for deployment
+      run: zip -r release.zip . -x venv/\*
+
+    - name: Upload artifact for deployment jobs
+      uses: actions/upload-artifact@v2
+      with:
+        name: python-app
+        path: release.zip
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: 'production'
+
+    steps:
+    - name: Download artifact from build job
+      uses: actions/download-artifact@v2
+      with:
+        name: python-app
+
+    - name: Unzip artifact for deployment
+      run: unzip release.zip
+
+    - name: Login to Azure
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: 'Deploy to Azure Web App'
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
+        slot-name: 'production'
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: '.'
