@@ -46,8 +46,6 @@ jobs:
 
     - name: Install dependencies
       run: |
-        ls
-        pwd
         pip install -r requirements.txt
       working-directory: src/web_app  # Specify the directory containing requirements.txt
 
