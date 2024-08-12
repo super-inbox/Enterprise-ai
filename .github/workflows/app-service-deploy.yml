@@ -46,12 +46,10 @@ jobs:
 
     - name: Install dependencies
       run: |
-        source venv/bin/activate
         ls
         pwd
-        pip install -r ./src/web_app/requirements.txt
-
-    # Optional: Add a step to run tests here (e.g., using pytest)
+        pip install -r requirements.txt
+      working-directory: src/web_app  # Specify the directory containing requirements.txt
 
     - name: Zip artifact for deployment
       run: zip -r release.zip . -x venv/\*
