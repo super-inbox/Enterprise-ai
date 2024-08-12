@@ -17,7 +17,8 @@ jobs:
     - name: Checkout code with sparse checkout
       uses: actions/checkout@v4
       with:
-        sparse-checkout: '~/src/web_app'  # Specify the subdirectory to check out
+        sparse-checkout: |
+          src/web_app
         sparse-checkout-cone-mode: false  # Disable cone mode to include files outside the specified directory
 
   build:
