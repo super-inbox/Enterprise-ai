@@ -2,7 +2,6 @@ import os
 import os
 
 from flask import Flask, render_template
-from flask_session import Session
 from auth import auth as auth_blueprint
 from feeds import feeds_bp
 
@@ -14,7 +13,6 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY", "supersekrit")
 toolbar = DebugToolbarExtension(app)
 
 app.config['SESSION_TYPE'] = os.getenv('SESSION_TYPE', 'filesystem')
-Session(app)
 
 # Register blueprints
 app.register_blueprint(feeds_bp)
