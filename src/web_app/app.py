@@ -2,8 +2,8 @@ import os
 import os
 
 from flask import Flask, render_template
-from auth import auth as auth_blueprint
-from feeds import feeds_bp
+from .auth import auth as auth_blueprint
+from .feeds import feeds_bp
 
 from flask_debugtoolbar import DebugToolbarExtension
 
