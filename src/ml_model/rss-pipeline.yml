@@ -1,0 +1,10 @@
+$schema: https://azuremlschemas.azureedge.net/latest/pipeline.schema.json
+name: rss_pipeline
+description: Pipeline to crawl news articles using rss
+
+jobs:
+  run-notebook:
+    type: Notebook
+    inputs:
+      notebook_path: rss_pipeline.ipynb
+    compute: qqwjq99161
