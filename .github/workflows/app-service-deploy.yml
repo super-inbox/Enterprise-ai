@@ -4,16 +4,17 @@ env:
   AZURE_WEBAPP_NAME: superinbox  # Set this to your application's name
   PYTHON_VERSION: '3.11'  # Set this to the Python version to use
 
-on:
-  push:
-    branches:
-      - master
-    paths:
-      include:
-        - ../../src/web_app/**
-      exclude:
-        - deploy-ml-pipeline.yml
-        - deploy-rss-pipeline.yml
+trigger:
+  branches:
+    include:
+      - master  # Specify the branch to monitor
+  paths:
+    include:
+      - ../../src/web_app/**
+    exclude:
+      - deploy-ml-pipeline.yml
+      - deploy-rss-pipeline.yml
+
 jobs:
   build:
     runs-on: ubuntu-latest
