@@ -38,7 +38,7 @@ jobs:
     - name: Install dependencies
       run: |
         pip install -r requirements.txt
-      working-directory: src/web_app  # Specify the directory containing requirements.txt
+      working-directory: src/web_app
 
     - name: Zip artifact for deployment
       run: zip -r release.zip . -x venv/\*
@@ -72,7 +72,7 @@ jobs:
     - name: Set SCM_DO_BUILD_DURING_DEPLOYMENT
       uses: azure/appservice-settings@v1
       with:
-        app-name: ${{ env.AZURE_WEBAPP_NAME }}  # Your Azure App Service name
+        app-name: ${{ env.AZURE_WEBAPP_NAME }}
         app-settings-json: '[
           {
             "name": "SCM_DO_BUILD_DURING_DEPLOYMENT",
