@@ -8,7 +8,12 @@ on:
   push:
     branches:
       - master
-
+    paths:
+      include:
+        - ../../src/web_app/**
+      exclude:
+        - deploy-ml-pipeline.yml
+        - deploy-rss-pipeline.yml
 jobs:
   build:
     runs-on: ubuntu-latest

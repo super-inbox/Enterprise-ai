@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - master
+    paths:
+      include:
+        - ../../src/ml_model/rss_pipeline.ipynb
+      exclude:
+        - deploy-ml-pipeline.yml
+        - app-service-deploy.yml
 
 jobs:
   run-azure-ml-pipeline:
