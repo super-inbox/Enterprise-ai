@@ -1,15 +1,15 @@
 name: Azure ML Pipeline Trigger
 
-on:
-  push:
-    branches:
-      - master
-    paths:
-      include:
-        - ../../src/ml_model/rss_pipeline.ipynb
-      exclude:
-        - deploy-ml-pipeline.yml
-        - app-service-deploy.yml
+trigger:
+  branches:
+    include:
+      - master  # Specify the branch to monitor
+  paths:
+    include:
+      - ../../src/ml_model/rss_pipeline.ipynb
+    exclude:
+      - deploy-ml-pipeline.yml
+      - app-service-deploy.yml
 
 jobs:
   run-azure-ml-pipeline:
