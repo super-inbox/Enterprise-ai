@@ -9,8 +9,8 @@ on:
     branches:
       - master  # Trigger on push to the main branch
     paths:
-      - ../../src/web_app/**
-      - app-service-deploy.yml
+      - '../../src/web_app/**'
+      - 'app-service-deploy.yml'
 
 jobs:
   build:
