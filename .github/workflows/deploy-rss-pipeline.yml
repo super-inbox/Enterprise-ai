@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/ml_model/rss_pipeline.ipynb'
       - '.github/workflows/deploy-rss-pipeline.yml'
+      - 'src/ml_model/rss-pipeline.yml'
 
 jobs:
   run-azure-ml-pipeline:
