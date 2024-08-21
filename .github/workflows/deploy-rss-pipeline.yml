@@ -1,14 +1,25 @@
-$schema: https://azuremlschemas.azureedge.net/latest/pipeline.schema.json
-name: rss_pipeline
-description: Pipeline to crawl news articles using rss
+name: Azure ML Pipeline Trigger
+
 on:
   push:
     branches:
-      - master
+      - main  # Trigger on push to the main branch
+      - develop  # Optionally, you can add other branches
 
 jobs:
-  run-notebook:
-    type: Notebook
-    inputs:
-      notebook_path: ../../src/ml_model/rss_pipeline.ipynb
-    compute: qqwjq99161
+  run-azure-ml-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Azure CLI
+        uses: azure/setup-cli@v1
+        with:
+          version: 'latest'
+
+      - name: Run Azure ML Pipeline
+        run: |
+          az ml pipeline create --file ../../src/ml_model/rss_pipeline.ipynb
+          az ml pipeline run --name rss-pipeline
