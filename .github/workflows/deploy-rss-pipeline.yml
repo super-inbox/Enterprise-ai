@@ -26,6 +26,10 @@ jobs:
           curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Install Azure CLI
           az extension add --name azure-cli-ml  # Install Azure ML extension
 
+      - name: Set Default Workspace
+        run: |
+          az ml folder attach -w rag_book_demo -g awesome_RAG_dev
+
       - name: Run Azure ML Pipeline
         run: |
           az ml pipeline create --pipeline-yaml src/ml_model/rss-pipeline.yml --name rss-pipeline
