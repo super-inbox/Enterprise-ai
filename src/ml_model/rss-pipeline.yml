@@ -4,9 +4,8 @@ name: rss_pipeline
 description: Pipeline to crawl news articles using rss
 
 pipeline:
-  jobs:
-    run-notebook:
-      type: Notebook
+  steps:
+    - type: Notebook
       inputs:
         notebook_path: src/ml_model/rss_pipeline.ipynb
       compute: qqwjq99161
