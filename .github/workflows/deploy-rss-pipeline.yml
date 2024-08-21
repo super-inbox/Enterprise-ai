@@ -5,8 +5,8 @@ on:
     branches:
       - master  # Trigger on push to the main branch
     paths:
-      - ../../src/ml_model/rss_pipeline.ipynb
-      - deploy-rss-pipeline.yml
+      - '../../src/ml_model/rss_pipeline.ipynb'
+      - 'deploy-rss-pipeline.yml'
 
 jobs:
   run-azure-ml-pipeline:
