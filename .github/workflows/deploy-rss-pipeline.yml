@@ -28,4 +28,4 @@ jobs:
 
       - name: Run Azure ML Pipeline
         run: |
-          az ml job create --file src/ml_model/rss_pipeline.ipynb --name rss-job
+          az ml pipeline create --file src/ml_model/rss-pipeline.yml --name rss-pipeline
