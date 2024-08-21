@@ -16,12 +16,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Set up Azure CLI
-        uses: azure/setup-azure-cli@v1
-        with:
-          version: 'latest'
+    - name: Login to Azure
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Run Azure ML Pipeline
         run: |
-          az ml pipeline create --file ../../src/ml_model/rss_pipeline.ipynb
+          az ml pipeline create --file src/ml_model/rss_pipeline.ipynb
           az ml pipeline run --name rss-pipeline
