@@ -10,5 +10,5 @@ pipeline:
         notebook_path: src/ml_model/rss_pipeline.ipynb
       compute: qqwjq99161
       outputs:
-        output_data:  # Define outputs if your notebook generates data
-          type: uri_file  # Specify the type of output
+        output_data:
+          type: uri_file
