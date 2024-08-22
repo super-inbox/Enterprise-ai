@@ -17,20 +17,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Login to Azure
-        uses: azure/login@v1
+      - name: Set up Python
+        uses: actions/setup-python@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          python-version: '3.8'  # Specify the Python version you need
 
-      - name: Install Azure CLI and ML Extension
+      - name: Install dependencies
         run: |
-          curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash  # Install Azure CLI
-          az extension add --name azure-cli-ml  # Install Azure ML extension
+          pip install azureml-sdk papermill  # Install Azure ML SDK and Papermill
 
-      - name: Set Default Workspace
-        run: |
-          az ml folder attach -w rag_book_demo -g awesome_RAG_dev
-
-      - name: Run Azure ML Pipeline
-        run: |
-          az ml pipeline create --pipeline-yaml src/ml_model/rss-pipeline.yml --name rss-pipeline --debug
+      - name: Run Jupyter Notebook
+        uses: yaananth/run-notebook@v2
+        with:
+          notebook: "src/ml_model/rss_pipeline.ipynb"  # Path to your notebook
+          isReport: false  # Set to true if you want to treat the notebook as a report
