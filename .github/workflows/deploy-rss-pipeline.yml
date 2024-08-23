@@ -1,0 +1,33 @@
+name: Azure ML Pipeline Trigger
+
+on:
+  push:
+    branches:
+      - master  # Trigger on push to the main branch
+    paths:
+      - 'src/ml_model/rss_pipeline.ipynb'
+      - '.github/workflows/deploy-rss-pipeline.yml'
+      - 'src/ml_model/rss-pipeline.yml'
+
+jobs:
+  run-azure-ml-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.8'  # Specify the Python version you need
+
+      - name: Install dependencies
+        run: |
+          pip install azureml-sdk papermill  # Install Azure ML SDK and Papermill
+
+      - name: Run Jupyter Notebook
+        uses: yaananth/run-notebook@v2
+        with:
+          notebook: "src/ml_model/rss_pipeline.ipynb"  # Path to your notebook
+          isReport: false  # Set to true if you want to treat the notebook as a report
