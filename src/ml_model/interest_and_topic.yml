@@ -1,0 +1,20 @@
+# <component>
+name: interest_and_topic
+display_name: predict interest and topic based on profile
+# version: 1 # Not specifying a version will automatically update the version
+type: command
+inputs:
+  profile: 
+    type: uri_file
+outputs:
+  data_folder: 
+    type: uri_folder
+code: .
+environment:
+  azureml:linkedin-learn:2
+command: >-
+  python interest_and_topic.py 
+  --profile ${{inputs.profile}} 
+  --data_folder ${{outputs.data_folder}}
+# </component>
+

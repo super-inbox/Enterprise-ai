@@ -1,0 +1,26 @@
+# <component>
+name: cluster_news_defaults_model
+display_name: cluster news Defaults Model
+# version: 1 # Not specifying a version will automatically update the version
+type: command
+inputs:
+  clean_data: 
+    type: uri_folder
+  n_components:
+    type: number     
+  random_state:
+    type: number
+outputs:
+  cluster_id: 
+    type: uri_folder
+code: .
+environment:
+  azureml:linkedin-learn:1
+command: >-
+  python cluster.py 
+  --clean_data ${{inputs.clean_data}} 
+  --n_components ${{inputs.n_components}} 
+  --random_state ${{inputs.random_state}}
+  --cluster_id ${{outputs.cluster_id}}
+# </component>
+

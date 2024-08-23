@@ -1,0 +1,26 @@
+# <component>
+name: embedding_news_defaults_model
+display_name: embedding news Defaults Model
+# version: 1 # Not specifying a version will automatically update the version
+type: command
+inputs:
+  data: 
+    type: uri_folder
+  max_tokens:
+    type: number     
+  n_top:
+    type: number
+outputs:
+  clean_data: 
+    type: uri_folder
+code: .
+environment:
+  azureml:linkedin-learn:1
+command: >-
+  python embedding.py 
+  --data ${{inputs.data}} 
+  --max_tokens ${{inputs.max_tokens}} 
+  --n_top ${{inputs.n_top}}
+  --clean_data ${{outputs.clean_data}}
+# </component>
+

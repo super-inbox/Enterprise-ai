@@ -1,0 +1,26 @@
+# <component>
+name: curate_newsletter_defaults_model
+display_name: curate newsletter Defaults Model
+# version: 1 # Not specifying a version will automatically update the version
+type: command
+inputs:
+  clean_data: 
+    type: uri_folder
+  cluster_id:
+    type: uri_folder
+outputs:
+  curation: 
+    type: uri_folder
+code: .
+environment:
+  # for this step, we'll use an AzureML curate environment
+  # azureml://registries/azureml/environments/sklearn-1.0/labels/latest
+  # azureml://locations/eastus/workspaces/ca94b34d-7f1c-4e88-bc05-341b8e447df2/environments/newsletter-learn/versions/29
+  azureml:newsletter-learn:30
+command: >-
+  python curator.py 
+  --clean_data ${{inputs.clean_data}} 
+  --cluster_id ${{inputs.cluster_id}} 
+  --curation ${{outputs.curation}}
+# </component>
+
