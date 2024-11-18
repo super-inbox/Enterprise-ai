@@ -1,6 +1,8 @@
 import os
+import ssl
 from flask import Blueprint, redirect, url_for, session, request
 from flask_oauthlib.client import OAuth
+from urllib.request import build_opener, HTTPSHandler
 
 auth = Blueprint('auth', __name__)
 oauth = OAuth(auth)
@@ -17,7 +19,7 @@ linkedin = oauth.remote_app(
     consumer_key=auth.config['LINKEDIN_CLIENT_ID'],
     consumer_secret=auth.config['LINKEDIN_CLIENT_SECRET'],
     request_token_params={
-        'scope': 'r_liteprofile r_emailaddress',
+        'scope': 'openid profile email w_member_social',
     },
     base_url='https://api.linkedin.com/v2/',
     request_token_url=None,
@@ -25,6 +27,11 @@ linkedin = oauth.remote_app(
     access_token_url='https://www.linkedin.com/oauth/v2/accessToken',
     authorize_url='https://www.linkedin.com/oauth/v2/authorization',
 )
+
+# Disable SSL certificate verification
+ssl_context = ssl._create_unverified_context()
+opener = build_opener(HTTPSHandler(context=ssl_context))
+linkedin.http = opener
 
 @auth.route('/login')
 def login():
@@ -34,10 +41,12 @@ def login():
 @auth.route('/callback')
 def callback():
     response = linkedin.authorized_response()
+    error_reason = request.args.get('error_reason', 'Unknown error')
+    error_description = request.args.get('error_description', 'No description provided')
     if response is None or 'access_token' not in response:
         return 'Access denied: reason={} error={}'.format(
-            request.args['error_reason'],
-            request.args['error_description']
+            error_reason,
+            error_description
         )
     
     session['linkedin_token'] = (response['access_token'], '')
