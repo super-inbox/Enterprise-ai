@@ -17,7 +17,7 @@ The core functionalities are user authentication, session management, and access
    `pip install -r requirements.txt`
 
 4. Run the sampe script using python3
-	`python3 app.py`
+  `python3 -m src.web_app.app`
    
 
 # Screenshots 
@@ -65,6 +65,3 @@ When the user is authenticated:
 * Chat Route:
 
     Defines a route /chat which represents a chat interface, accessible only to logged-in users. It uses the @login_required decorator from Flask-Login to ensure that only authenticated users can access this route.
-
-
-  
