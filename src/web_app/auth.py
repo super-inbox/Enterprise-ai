@@ -11,7 +11,7 @@ auth.secret_key = os.environ.get("FLASK_SECRET_KEY", "supersekrit")
 auth.config = {
     'LINKEDIN_CLIENT_ID': os.environ.get('LINKEDIN_CLIENT_ID', '868p9dqdalsjzv'),
     'LINKEDIN_CLIENT_SECRET': os.environ.get('LINKEDIN_CLIENT_SECRET', 'RYeolG2JS0JEMNy8'),
-    'LINKEDIN_REDIRECT_URI': os.environ.get('LINKEDIN_REDIRECT_URI', "http://localhost:5000/callback")
+    'LINKEDIN_REDIRECT_URI': os.environ.get('LINKEDIN_REDIRECT_URI', "https://superinbox-e6f4b8hsfwfzg3eu.eastus-01.azurewebsites.net/callback")
 }
 
 linkedin = oauth.remote_app(
@@ -50,7 +50,7 @@ def callback():
         )
     
     session['linkedin_token'] = (response['access_token'], '')
-    return redirect(url_for('feeds.feeds'))
+    return redirect(url_for('feeds_bp.feeds'))
 
 @linkedin.tokengetter
 def get_linkedin_oauth_token():
