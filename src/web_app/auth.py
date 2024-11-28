@@ -50,7 +50,7 @@ def callback():
         )
     
     session['linkedin_token'] = (response['access_token'], '')
-    return redirect(url_for('feeds.feeds'))
+    return redirect(url_for('feeds_bp.feeds'))
 
 @linkedin.tokengetter
 def get_linkedin_oauth_token():
