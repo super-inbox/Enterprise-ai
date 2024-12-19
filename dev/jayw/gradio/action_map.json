@@ -1,0 +1,16 @@
+{
+    "add_to_evernote": "add_to_evernote",
+    "find_reference": "find_reference",
+    "generate_summary": "generate_summary",
+    "suggest_relevance": "suggest_relevance",
+    "tool_research": "tool_research",
+    "generate_comparison_table": "generate_comparison_table",
+    "generate_integration_memo": "generate_integration_memo",
+    "analyze_issue": "analyze_issue",
+    "generate_issue_memo": "generate_issue_memo",
+    "list_ideas": "list_ideas",
+    "construct_matrix": "construct_matrix",
+    "prioritize_ideas": "prioritize_ideas",
+    "setup_action_plan": "setup_action_plan",
+    "unsupported_task": "unsupported_task"
+}
