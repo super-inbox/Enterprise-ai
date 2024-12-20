@@ -1,0 +1,16 @@
+gradio
+newspaper3k
+transformers
+sentence-transformers
+openai
+todoist-api-python
+flask
+twilio
+fastapi
+uvicorn
+ffmpy
+google-cloud-storage
+fpdf
+markdown
+nest_asyncio
+reportlab
