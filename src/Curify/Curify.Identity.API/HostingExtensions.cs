@@ -93,8 +93,8 @@ internal static class HostingExtensions
             options.EmitStaticAudienceClaim = true;
         })
             // Remove following 3 line in production
-            .AddInMemoryApiResources(Configs.InMemoryConfig.GetApiResources())
-            .AddInMemoryClients(Configs.InMemoryConfig.GetClients())
+            //.AddInMemoryApiResources(Configs.InMemoryConfig.GetApiResources())
+            //.AddInMemoryClients(Configs.InMemoryConfig.GetClients())
             .AddTestUsers(TestUsers.Users)
 
             .AddAspNetIdentity<ApplicationUser>()
@@ -125,8 +125,26 @@ internal static class HostingExtensions
                 // register your IdentityServer with Google at https://console.developers.google.com
                 // enable the Google+ API
                 // set the redirect URI to https://localhost:5001/signin-google
-                options.ClientId = "copy client ID from Google here";
-                options.ClientSecret = "copy client secret from Google here";
+                options.ClientId = "your-app-id";
+                options.ClientSecret = "your-app-secret";
+            })
+            .AddFacebook(options =>
+            {
+                options.SignInScheme = IdentityServerConstants.ExternalCookieAuthenticationScheme;
+                options.AppId = "your-app-id";
+                options.AppSecret = "your-app-secret";
+            })
+            .AddTwitter(options =>
+            {
+                options.SignInScheme = IdentityServerConstants.ExternalCookieAuthenticationScheme;
+                options.ConsumerKey = "your-consumer-key";
+                options.ConsumerSecret = "your-consumer-secret";
+            })
+            .AddMicrosoftAccount(options =>
+            {
+                options.SignInScheme = IdentityServerConstants.ExternalCookieAuthenticationScheme;
+                options.ClientId = "your-client-id";
+                options.ClientSecret = "your-client-secret";
             });
 
         // this adds the necessary config for the simple admin/config pages

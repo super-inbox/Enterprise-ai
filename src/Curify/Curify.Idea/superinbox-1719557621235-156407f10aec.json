@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "superinbox-1719557621235",
+  "private_key_id": "156407f10aecbb2db8a73e926bd91a5b8a47c99e",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDOO+4fUXGmpj7B\nWMJEaCsfmhulpIMLktNAwDMetiZZCo7aDwf7kTIWorIzA6kkk+l0j/bugu1uRm5t\nIMMh7BsiO07UsPTcSC+eJyefebt1h4+3w2RqA5U331zn6eBs6ZrnKZAsEHpakL6J\nt47PhrW9i2dNrn1CORNOEHSqR3pW3qFSXiSFF139ogiUOd4VD0I1iYfFBgXoRFhV\nSmnz3RtYntP0OevEaWzfGdmA1yJ6SaWeuay1qzR7Hc1mx8lLwVZTYeDXxTSvQu6V\n0y6eW8gDs6sSGEAwtWDEYfUmbN0pQ2VyawwFrwJ1WYNc4ty3XJom5apwE4tx65iG\nM3Nuew0pAgMBAAECggEAUoT6V7+v2P2mGJkaSmLf9moka9fys3vRWZROIBjEKVan\nKCthh1BmmVYKNY1ebYtdm01Lgc4TkM9Pugyk53rgtIbEmSghIc8kdoS2PwJndrSC\nVgYxtJWwbEXMl+Ml8I5cc+hWjrsdKgXGp7Yxx2ngaHJSKGwMJKZPyimddNDa68y6\nKDf96EOSA4u7Gmlz8mHM18l5LhijR24BPWKrwbqtS2SrpZv3Mbv1p3El1RCqK5Ss\nSJ9VogmiDR3OeY5d7GjZ1kOequx5QsqTNZId9ZLA+ncOxV76Up4YQXTtFxEvodxb\ngK8NaNGK8Qo/rLsG+nt6glmhNs5bhVE0Ecxg7qbZ7QKBgQD+o9+jfIqfIpgU7D69\n6WYmvl+ZcjGjvQ4E0GEEGLwEBMyp/tOAhMJpEn2hjzd0RfID3zOsqwkjRa+ePIoI\nV6Lt7GbrrLUutqOz6zJijWonttSi58NvUiuaibeoU22XLlzxvoss3iegJTvVFajM\n5JPAK/CUIOfZhIDnJ5chIzYVLwKBgQDPVeES8KgO3gdWwM0moofBtDwC4y23OmZX\nUB4OFAA7ByWw199eFQI2K2BBS05n8SErKT6TZtOo0lLc+zyY2gupXDy30Ns+8SzD\nxz+T5+9JnhqekiC6Ang2hVsSnGcrAYxrWvjzUKiMoJrx+JfpK0HHWHNjSp2mCjp2\ndA3mbcCdJwKBgQDRsX+MMRYyoBlfOYEdgWPWyfUN9uT78sblnfgWmIvUP2OPJkNj\n1XAHeOuuLLM89BCtsZPrQFnhCxTpGO+OmSSaC5BhybLWih7bHfc7AzuFAuGuWW8u\ncBtqQrjUTAe2dL6jcQdJZpR5I9BW1GRSfnVRzp1qToK/NIe2U3r4FfgGjwKBgFah\nRGy8fwvPO3PFFTLaYCzQWO6/618OmKpMwHITa1E+mEH+wMa3snfdwdcmVvlZKAm3\nrvy5zyBP2O2aT+Rx3sOB1aDcNG9lJ9YZj3gGRdYVqHuvBNuTopTtPXNWREkU2Y4V\nscVAY1x20qbdvuNe/poDXBsVly9EQM8ziIdKPlurAoGBAMlh4OneICmdUwk0c38t\nyLd6rPwaq4Ook3gqGhnuqvQasiuEZwa0UfPgdDqiR0in6UhzUQMsHwf7g7KVcuLv\nJ+Kb8beGaGSWOQIZ5mXQxUL6TDvoKXKlHYI/quuuujaP5tXAaZc6PH07H80T4YCd\nD4m3OGY7FktKwXwIB7itx3r5\n-----END PRIVATE KEY-----\n",
+  "client_email": "curify@superinbox-1719557621235.iam.gserviceaccount.com",
+  "client_id": "115519213210167300546",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/curify%40superinbox-1719557621235.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

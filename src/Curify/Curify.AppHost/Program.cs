@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Hosting;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres("postgres")
@@ -10,6 +12,17 @@ var identityDb = postgres.AddDatabase("identitydb");
 builder.AddProject<Projects.Curify_Identity_API>("identity-api", launchProfileName)
     .WithExternalHttpEndpoints()
     .WithReference(identityDb);
+#pragma warning disable ASPIREHOSTINGPYTHON001
+var pythonapp = builder.AddPythonApp("curify-idea", "../Curify.Idea", "app.py")
+       .WithHttpEndpoint(env: "PORT")
+       .WithExternalHttpEndpoints()
+       .WithOtlpExporter();
+#pragma warning restore ASPIREHOSTINGPYTHON001
+
+if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
+{
+    pythonapp.WithEnvironment("DEBUG", "True");
+}
 
 builder.Build().Run();
 
