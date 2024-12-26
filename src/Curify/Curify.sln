@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Curify.ServiceDefaults", "C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Curify.Identity.API", "Curify.Identity.API\Curify.Identity.API.csproj", "{1BC559EA-982A-433C-9545-595F78DD0D33}"
 EndProject
+Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "Curify.Idea", "Curify.Idea\Curify.Idea.pyproj", "{E402CA0D-226B-4026-B1BC-538D1784285B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,8 @@ Global
 		{1BC559EA-982A-433C-9545-595F78DD0D33}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1BC559EA-982A-433C-9545-595F78DD0D33}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1BC559EA-982A-433C-9545-595F78DD0D33}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E402CA0D-226B-4026-B1BC-538D1784285B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E402CA0D-226B-4026-B1BC-538D1784285B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
