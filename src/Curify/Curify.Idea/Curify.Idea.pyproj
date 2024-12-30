@@ -23,16 +23,27 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="app.py" />
+    <Compile Include="core\config.py" />
+    <Compile Include="core\log.py" />
+    <Compile Include="db\db_context.py" />
+    <Compile Include="schema\actions.py" />
+    <Compile Include="schema\evernote.py" />
+    <Compile Include="schema\google.py" />
+    <Compile Include="schema\gradio.py" />
+    <Compile Include="schema\openapi.py" />
+    <Compile Include="schema\todoist.py" />
+    <Compile Include="schema\twillo.py" />
+    <Compile Include="schema\utils.py" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="action_map.json" />
-    <Content Include="curify_ideas_reasoning.json" />
-    <Content Include="NotoSansCJK-Regular.ttc" />
-    <Content Include="NotoSansSC-Regular.ttf" />
-    <Content Include="NotoSansTC-Regular.ttf" />
-    <Content Include="qr.svg" />
     <Content Include="Readme.md" />
     <Content Include="requirements.txt" />
+    <Content Include="static\action_map.json" />
+    <Content Include="static\curify_ideas_reasoning.json" />
+    <Content Include="static\NotoSansCJK-Regular.ttc" />
+    <Content Include="static\NotoSansSC-Regular.ttf" />
+    <Content Include="static\NotoSansTC-Regular.ttf" />
+    <Content Include="static\qr.svg" />
     <Content Include="superinbox-1719557621235-156407f10aec.json" />
   </ItemGroup>
   <ItemGroup>
@@ -45,6 +56,12 @@
       <PathEnvironmentVariable>PYTHONPATH</PathEnvironmentVariable>
       <Architecture>X64</Architecture>
     </Interpreter>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="core\" />
+    <Folder Include="db\" />
+    <Folder Include="schema\" />
+    <Folder Include="static\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in
