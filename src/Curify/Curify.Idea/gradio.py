@@ -2,7 +2,7 @@ import logging
 import os
 import pandas as pd
 import gradio as gr
-from schema import google, utils
+from integration import gcs, utils
 
 # Shared state variables
 shared_state = {"project_desc_table": pd.DataFrame(), "task_analysis_txt": "", "execution_status": pd.DataFrame(), "execution_results": {}}
@@ -150,7 +150,7 @@ def create_gradio_interface(state=None):
                         state_output = gr.State()  # Add a state output to hold the state
 
                 task_btn.click(
-                    google.fn_process_task, 
+                    gcs.fn_process_task, 
                     inputs=[project_desc_table, idea_input], 
                     outputs=[task_analysis_txt, execution_status, execution_results]
                 )

@@ -23,17 +23,18 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="app.py" />
+    <Compile Include="core\actions.py" />
     <Compile Include="core\config.py" />
     <Compile Include="core\log.py" />
+    <Compile Include="core\processor.py" />
     <Compile Include="db\db_context.py" />
-    <Compile Include="schema\actions.py" />
-    <Compile Include="schema\evernote.py" />
-    <Compile Include="schema\google.py" />
-    <Compile Include="schema\gradio.py" />
-    <Compile Include="schema\openapi.py" />
-    <Compile Include="schema\todoist.py" />
-    <Compile Include="schema\twillo.py" />
-    <Compile Include="schema\utils.py" />
+    <Compile Include="gradio.py" />
+    <Compile Include="integration\evernote.py" />
+    <Compile Include="integration\gcs.py" />
+    <Compile Include="integration\openapi.py" />
+    <Compile Include="integration\todoist.py" />
+    <Compile Include="integration\twillo.py" />
+    <Compile Include="integration\utils.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Readme.md" />
@@ -60,7 +61,7 @@
   <ItemGroup>
     <Folder Include="core\" />
     <Folder Include="db\" />
-    <Folder Include="schema\" />
+    <Folder Include="integration\" />
     <Folder Include="static\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />

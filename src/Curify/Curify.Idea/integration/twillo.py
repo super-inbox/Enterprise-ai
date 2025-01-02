@@ -1,6 +1,5 @@
 import requests
 from twilio.rest import Client
-from twilio.twiml.messaging_response import MessagingResponse
 from core.config import settings
 from core.log import logger
 from fastapi import HTTPException

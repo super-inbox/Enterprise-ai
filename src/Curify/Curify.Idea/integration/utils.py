@@ -5,7 +5,7 @@ import re
 
 import requests
 from core.log import logger
-from schema import openapi
+from integration import openapi
 
 # Function to check if content is Simplified Chinese
 def is_simplified(text):

@@ -6,7 +6,9 @@ from core.config import settings
 from core.log import logger
 import os
 import pandas as pd
-from schema import google, gradio, twillo, utils
+
+from integration import twillo, utils
+import gradio
 import uvicorn
 import fastapi
 from fastapi import FastAPI, Request
@@ -57,7 +59,7 @@ async def whatsapp_webhook(request: Request):
         # Generate response
         project_desc_table, _ = utils.fetch_updated_state()
         if not project_desc_table.empty:
-            task_analysis_txt, execution_status, execution_results = google.fn_process_task(project_desc_table, processed_input)
+            task_analysis_txt, execution_status, execution_results = processor.fn_process_task(project_desc_table, processed_input)
             gradio.update_gradio_state(task_analysis_txt, execution_status, execution_results)
             
             doc_url = 'Fail to generate doc'
