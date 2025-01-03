@@ -1,6 +1,6 @@
 import json
 import os
-from core.actions import get_global_vars
+from core import actions
 
 # Load Reasoning Graph JSON File
 def load_reasoning_json(filepath):
@@ -15,7 +15,7 @@ def load_action_map(filepath):
     with open(filepath, "r") as file:
         action_map_raw = json.load(file)
     # Map string names to actual functions using globals()    
-    global_vars = get_global_vars()
+    global_vars = actions.get_global_vars()
     return {action: global_vars[func_name] for action, func_name in action_map_raw.items()}
     
 class Settings:
