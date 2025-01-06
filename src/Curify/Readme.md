@@ -23,5 +23,5 @@ To work with Curify project, you need the following installed locally:
 
     ```
     dotnet dev-certs https --trust
-    dotnet run --project src/Curify/Curify.AppHost/Curify.AppHost
+    dotnet run --project src/Curify/Curify.AppHost/Curify.AppHost.csproj
     ```
