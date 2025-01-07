@@ -38,7 +38,6 @@
     <Compile Include="integration\utils.py" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Readme.md" />
     <Content Include="requirements.txt" />
     <Content Include="static\action_map.json" />
     <Content Include="static\curify_ideas_reasoning.json" />
