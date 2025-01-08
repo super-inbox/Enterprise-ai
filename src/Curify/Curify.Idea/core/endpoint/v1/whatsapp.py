@@ -15,15 +15,6 @@ app = FastAPI()
 async def fetch_state():
     return gradio.shared_state
 
-# Mount the Gradio ASGI app at "/gradio"
-app.mount("/", gradio.gradio_asgi_app)
-
-if os.path.exists(gradio.gradio_assets_path):
-    # If assets exist, mount them
-    app.mount("/assets", StaticFiles(directory=gradio.gradio_assets_path), name="assets")
-else:
-    logging.error(f"Gradio assets directory not found at: {gradio.gradio_assets_path}")
-
 # # Redirect from the root endpoint to the Gradio app
 # @app.get("/", response_class=RedirectResponse)
 # async def index():
@@ -60,10 +51,10 @@ async def whatsapp_webhook(request: Request):
     logger.debug(f"Processed input: {processed_input}")
     try:
         # Generate response
-        project_desc_table, _ = utils.fetch_updated_state()
+        project_desc_table, _, _, _ = fetch_updated_state()
         if not project_desc_table.empty:
             task_analysis_txt, execution_status, execution_results = processor.fn_process_task(project_desc_table, processed_input)
-            gradio.update_gradio_state(task_analysis_txt, execution_status, execution_results)
+            gradio.update_gradio_state(project_desc_table, execution_status, execution_results)
             
             doc_url = 'Fail to generate doc'
             if 'doc_url' in execution_results:

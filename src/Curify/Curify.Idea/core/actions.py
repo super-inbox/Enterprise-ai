@@ -4,6 +4,9 @@
 def add_to_evernote(task_topic):
     return f"Task added to Evernote with title '{task_topic}'."
 
+def add_to_todoist(task_topic):
+    pass
+
 def find_reference(task_topic):
     """Finds a reference related to the task topic."""
     print(f"Finding reference for topic: {task_topic}")
