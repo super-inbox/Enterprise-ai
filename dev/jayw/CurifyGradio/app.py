@@ -949,7 +949,7 @@ async def whatsapp_webhook(request: Request):
     
         # Continue processing if the table is not empty
         task_analysis_txt, execution_status, execution_results = fn_process_task(project_desc_table, processed_input)
-        update_gradio_state(task_analysis_txt, execution_status, execution_results)
+        update_gradio_state(project_desc_table, task_analysis_txt, execution_status, execution_results)
     
         doc_url = 'Fail to generate doc'
         if 'doc_url' in execution_results:
