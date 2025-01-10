@@ -3,6 +3,7 @@
 
 from core.config import settings
 from core.endpoint.v1.whatsapp import app as whatsapp_app
+import core.endpoint.v1.gradio_app as gradio 
 import pandas as pd
 
 import uvicorn
@@ -11,6 +12,7 @@ from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+import gradio as gr
 
 # Initialize dataframes for the schema
 ideas_df = pd.DataFrame(columns=["Idea ID", "Content", "Tags"])
@@ -19,6 +21,8 @@ trace.set_tracer_provider(TracerProvider())
 otlpExporter = OTLPSpanExporter()
 processor = BatchSpanProcessor(otlpExporter)
 trace.get_tracer_provider().add_span_processor(processor)
+
+gr.mount_gradio_app(whatsapp_app, gradio.demo, path="/gradio")
 
 # Run the FastAPI server using uvicorn
 if __name__ == "__main__":

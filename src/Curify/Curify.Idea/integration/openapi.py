@@ -3,9 +3,10 @@ import time
 import openai
 import os
 from openai import OpenAI
+from core.config import settings
 
 client = OpenAI(
-    api_key= os.environ.get("OPENAI_API_KEY", ""),  # This is the default and can be omitted
+    api_key= settings.OPENAI_API_KEY,  # This is the default and can be omitted
 )
 
 # Function to call OpenAI API with compact error handling
