@@ -14,6 +14,8 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 import gradio as gr
 
+from db import db_context
+
 # Initialize dataframes for the schema
 ideas_df = pd.DataFrame(columns=["Idea ID", "Content", "Tags"])
 
@@ -29,5 +31,6 @@ if __name__ == "__main__":
     port = settings.PORT  # Default to 7860 if PORT is not set
     debug = settings.DEBUG
     host = settings.HOST
+    db_context.create_db_and_tables()
     uvicorn.run(whatsapp_app, host=host, port=port)
     

@@ -21,3 +21,4 @@ opentelemetry-exporter-otlp-proto-grpc
 opentelemetry-instrumentation-flask
 gunicorn
 pandas
+sqlmodel
