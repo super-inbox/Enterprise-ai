@@ -1,5 +1,6 @@
 {
     "add_to_evernote": "add_to_evernote",
+    "add_to_todoist": "add_to_todoist",
     "find_reference": "find_reference",
     "generate_summary": "generate_summary",
     "suggest_relevance": "suggest_relevance",

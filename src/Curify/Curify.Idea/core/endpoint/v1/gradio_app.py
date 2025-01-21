@@ -201,7 +201,7 @@ def create_gradio_interface(state=None):
 logging.debug(f"Gradio version: {gr.__version__}")
 demo = create_gradio_interface()
 # Use Gradio's `server_app` to get an ASGI app for Blocks
-gradio_asgi_app = gr.routes.App.create_app(demo)
+# gradio_asgi_app = gr.routes.App.create_app(demo)
 
 # Dynamically check for the Gradio asset directory
 gradio_assets_path = os.path.join(os.path.dirname(gr.__file__), "static")
