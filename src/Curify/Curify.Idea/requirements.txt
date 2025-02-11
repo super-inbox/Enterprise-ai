@@ -22,3 +22,6 @@ opentelemetry-instrumentation-flask
 gunicorn
 pandas
 sqlmodel
+nltk
+textblob
+moviepy

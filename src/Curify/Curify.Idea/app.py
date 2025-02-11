@@ -2,6 +2,7 @@
 # coding: utf-8
 
 from core.config import settings
+from core.endpoint.v1.studio_app import studio_demo
 from core.endpoint.v1.whatsapp import app as whatsapp_app
 import core.endpoint.v1.gradio_app as gradio 
 import pandas as pd
@@ -32,5 +33,7 @@ if __name__ == "__main__":
     debug = settings.DEBUG
     host = settings.HOST
     db_context.create_db_and_tables()
+    studio_demo.launch(share=True, server_port=5009)
     uvicorn.run(whatsapp_app, host=host, port=port)
+
     

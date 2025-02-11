@@ -26,6 +26,7 @@
     <Compile Include="core\actions.py" />
     <Compile Include="core\config.py" />
     <Compile Include="core\endpoint\v1\gradio_app.py" />
+    <Compile Include="core\endpoint\v1\studio_app.py" />
     <Compile Include="core\endpoint\v1\whatsapp.py" />
     <Compile Include="core\log.py" />
     <Compile Include="core\processor.py" />
@@ -36,6 +37,8 @@
     <Compile Include="integration\todoist.py" />
     <Compile Include="integration\twillo.py" />
     <Compile Include="integration\utils.py" />
+    <Compile Include="models\task.py" />
+    <Compile Include="models\user.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="requirements.txt" />
@@ -64,6 +67,7 @@
     <Folder Include="core\endpoint\v1\" />
     <Folder Include="db\" />
     <Folder Include="integration\" />
+    <Folder Include="models\" />
     <Folder Include="static\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
