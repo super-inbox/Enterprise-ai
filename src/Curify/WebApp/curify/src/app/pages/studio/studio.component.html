@@ -1,0 +1,94 @@
+<!-- component.html -->
+<div class="upload-section">
+<nz-upload
+	nzAction="https://your-api-endpoint/upload"
+	nzName="video"
+	nzListType="text"
+	(nzChange)="handleUploadChange($event)"
+	>
+		<button nz-button>
+			<i nz-icon nzType="upload"></i>
+			Upload Video
+		</button>
+	</nz-upload>
+</div>
+<br />
+<nz-table #basicTable nzShowPagination [nzData]="listOfData">
+	<thead>
+			<tr>
+				<th>Index</th>
+				<th>Video Name</th>
+				<th>File Name</th>
+				<th>Action</th>
+			</tr>
+	</thead>
+	<tbody>
+			@for (data of basicTable.data; track data; let idx = $index) {
+			<tr>
+				<td>{{ idx + 1 }}</td>
+				<td>{{ data.video_name }}</td>
+				<td>{{ data.file_name }}</td>
+				<td>
+					<nz-space nzSize="small">
+						<nz-space>
+							<button nz-button nzType="link" (click)="showPreviewModal(data)">
+								Preview
+							</button>
+						</nz-space>
+						<nz-space>
+							<button nz-button nzType="link" (click)="downloadVideo(data)">
+								<nz-icon nzType="download" />
+								Download
+							</button>
+						</nz-space>
+						<nz-space>
+							<button nz-button nzType="link" nz-dropdown [nzDropdownMenu]="menu">
+								File Operation
+								<nz-icon nzType="down" />
+							</button>
+							<nz-dropdown-menu #menu="nzDropdownMenu">
+								<ul nz-menu>
+									<li nz-menu-item>
+										<a (click)="showModal()">Subtitles</a>
+									</li>
+									<li nz-menu-item>
+										<a>2nd item</a>
+									</li>
+									<li nz-menu-item>
+										<a>3rd item</a>
+									</li>
+								</ul>
+							</nz-dropdown-menu>
+						</nz-space>
+					</nz-space>
+				</td>
+			</tr>
+			}
+	</tbody>
+</nz-table>
+
+<nz-modal
+  nzDraggable
+  nzCentered
+  [(nzVisible)]="isVisible"
+  nzTitle="Video Subtitle"
+  [nzFooter]="modalFooter"
+  (nzOnCancel)="handleCancel()"
+  (nzOnOk)="handleOk()"
+>
+  <ng-container *nzModalContent>
+    <div style="margin-top: 16px;">
+      <label>Subtitle Language: </label>
+      <nz-select (ngModel)="selectedLanguage">
+        <nz-option nzValue="zh" nzLabel="中文"></nz-option>
+        <nz-option nzValue="en" nzLabel="English"></nz-option>
+        <nz-option nzValue="ja" nzLabel="日本語"></nz-option>
+      </nz-select>
+    </div>
+  </ng-container>
+
+  <ng-template #modalFooter>
+	<button nz-button nzType="default" (click)="handleCancel()">Cancel</button>
+	<button nz-button nzType="primary" (click)="handleOk()">Translate</button>
+  </ng-template>
+</nz-modal>
