@@ -1,4 +1,4 @@
-import { fetchData } from './fetchData';
+import { fetchData } from './fetchdata';
 
 export const uploadVideo = async (file: File, language: string, description: string) => {
     // will need to get userId
