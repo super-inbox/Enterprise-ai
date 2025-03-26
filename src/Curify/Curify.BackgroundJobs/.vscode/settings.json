@@ -1,0 +1,11 @@
+{
+    "azureFunctions.deploySubpath": ".",
+    "azureFunctions.scmDoBuildDuringDeployment": true,
+    "azureFunctions.pythonVenv": ".venv",
+    "azureFunctions.projectLanguage": "Python",
+    "azureFunctions.projectRuntime": "~4",
+    "debug.internalConsoleOptions": "neverOpen",
+    "azureFunctions.projectLanguageModel": 2,
+    "appService.defaultWebAppToDeploy": "undefined/subscriptions/541beb67-718e-41c5-958e-8cc0ba95b210/resourceGroups/appsvc_linux_centralus/providers/Microsoft.Web/sites/studio-fast-api",
+    "appService.deploySubpath": "."
+}
