@@ -12,7 +12,7 @@ export default function Home() {
         >
           Book a Demo
         </button>
-        <a href="/TranslationDetailsPage" className="px-4 py-2 bg-green-500 text-white rounded-lg">Try it Free</a>
+        <a href="/TranslationProjectsPage" className="px-4 py-2 bg-green-500 text-white rounded-lg">Try it Free</a>
         <a href="/LoginPage" className="px-4 py-2 bg-gray-500 text-white rounded-lg">Login</a>
       </div>
     </div>
