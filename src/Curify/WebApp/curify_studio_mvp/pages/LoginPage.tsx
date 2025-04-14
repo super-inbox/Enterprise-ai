@@ -1,5 +1,7 @@
+// pages/login.tsx
 import { FcGoogle } from "react-icons/fc";
 import Head from "next/head";
+import { signIn } from "next-auth/react";
 
 export default function LoginPage() {
   return (
@@ -15,7 +17,10 @@ export default function LoginPage() {
             Join creators using AI to localize videos in minutes.
           </p>
 
-          <button className="flex items-center justify-center gap-2 border rounded-lg px-4 py-2 mb-4 hover:bg-gray-100 transition">
+          <button
+            onClick={() => signIn("google")}
+            className="flex items-center justify-center gap-2 border rounded-lg px-4 py-2 mb-4 hover:bg-gray-100 transition"
+          >
             <FcGoogle className="text-xl" />
             <span>Sign up with Google</span>
           </button>
