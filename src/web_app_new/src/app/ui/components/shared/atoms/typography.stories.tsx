@@ -4,23 +4,11 @@ import Typography from './typography';
 export default {
     title: 'Shared/Atoms/Typography',
     component: Typography,
-    argTypes: {
-        variant: {
-            control: { type: 'select' },
-            options: ['h1', 'h2', 'h3', 'body1', 'body2', 'caption'],
-        },
-        color: {
-            control: { type: 'color' },
-        },
-        children: {
-            control: { type: 'text' },
-        },
-    },
 } as Meta<typeof Typography>;
 
 export const Default: StoryObj<typeof Typography> = {
     args: {
-        variant: 'body',
+        variant: 'p',
         children: 'This is a sample text',
     },
 };
