@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 const FileUpload: React.FC = () => {
+    console.log('file component')
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
 

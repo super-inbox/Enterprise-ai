@@ -18,10 +18,10 @@ const Typography: React.FC<TypographyProps> = ({ variant = 'body', className, ch
         caption: 'text-sm text-gray-500',
     };
 
-    const Component = variant === 'paragraph' ? 'p' : variant === 'caption' ? 'span' : variant;
+    const Component: React.ElementType = variant === 'paragraph' ? 'p' : variant === 'caption' ? 'span' : variant;
 
     return (
-        <Component className={clsx(baseStyles, variantStyles[variant], className)}>
+        <Component className={clsx(baseStyles, variantStyles[variant as keyof typeof variantStyles], className)}>
             {children}
         </Component>
     );
