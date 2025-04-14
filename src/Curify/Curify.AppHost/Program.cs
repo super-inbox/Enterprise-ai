@@ -24,6 +24,8 @@ if (builder.ExecutionContext.IsRunMode && builder.Environment.IsDevelopment())
     pythonapp.WithEnvironment("DEBUG", "True");
 }
 
+builder.AddProject<Projects.Curify_Studio_API>("curify-studio");
+
 builder.Build().Run();
 
 static bool ShouldUseHttpForEndpoints()

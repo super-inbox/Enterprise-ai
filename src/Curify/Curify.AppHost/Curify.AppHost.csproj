@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Curify.Identity.API\Curify.Identity.API.csproj" />
+    <ProjectReference Include="..\Curify.Studio.API\Curify.Studio.API.csproj" />
   </ItemGroup>
 
 </Project>
