@@ -5,7 +5,7 @@ from blob_utils.server_client import *
 from entities.db_context import *
 from core import *
 
-app = func.FunctionApp() 
+app = func.FunctionApp()
 
 @app.function_name(name="TranslateQueueFunc")
 @app.queue_trigger(arg_name="msg", queue_name="translatequeue",
