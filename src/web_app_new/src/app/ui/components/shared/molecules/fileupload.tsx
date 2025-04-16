@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 const FileUpload: React.FC = () => {
-    console.log('file component')
     const [file, setFile] = useState<File | null>(null);
     const [isDragging, setIsDragging] = useState(false);
 
@@ -42,7 +41,7 @@ const FileUpload: React.FC = () => {
             });
 
             if (response.ok) {
-                console.log('File uploaded successfully');
+                console.info('File uploaded successfully');
             } else {
                 console.error('File upload failed');
             }

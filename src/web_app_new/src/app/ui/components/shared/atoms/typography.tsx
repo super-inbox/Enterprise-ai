@@ -19,7 +19,6 @@ const Typography: React.FC<TypographyProps> = ({ variant = 'body', className, ch
     };
 
     const Component: React.ElementType = variant === 'paragraph' ? 'p' : variant === 'caption' ? 'span' : variant;
-    console.log(Component, variant, children);
 
     return (
         <Component className={clsx(baseStyles, variantStyles[variant as keyof typeof variantStyles], 'font-sans', className)}>
