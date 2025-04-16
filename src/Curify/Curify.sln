@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Curify.Identity.API", "Curi
 EndProject
 Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "Curify.Idea", "Curify.Idea\Curify.Idea.pyproj", "{E402CA0D-226B-4026-B1BC-538D1784285B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Curify.Studio.API", "Curify.Studio.API\Curify.Studio.API.csproj", "{EDD207E2-4B6B-4302-8E61-8C1BE8DDD72C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,8 +33,15 @@ Global
 		{1BC559EA-982A-433C-9545-595F78DD0D33}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E402CA0D-226B-4026-B1BC-538D1784285B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E402CA0D-226B-4026-B1BC-538D1784285B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EDD207E2-4B6B-4302-8E61-8C1BE8DDD72C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EDD207E2-4B6B-4302-8E61-8C1BE8DDD72C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EDD207E2-4B6B-4302-8E61-8C1BE8DDD72C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EDD207E2-4B6B-4302-8E61-8C1BE8DDD72C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {327EE3CA-DC6C-45AD-B5B0-A143CE16174A}
 	EndGlobalSection
 EndGlobal
