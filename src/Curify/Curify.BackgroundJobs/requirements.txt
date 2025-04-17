@@ -2,9 +2,10 @@
 # The Python Worker is managed by the Azure Functions platform
 # Manually managing azure-functions-worker may cause unexpected issues
 
+numpy==1.26.4
 azure-functions
 moviepy
-# whisper
+whisper
 transformers
 gtts
 torch
