@@ -8,8 +8,7 @@ from core import *
 app = func.FunctionApp()
 
 @app.function_name(name="TranslateQueueFunc")
-@app.queue_trigger(arg_name="msg", queue_name="translatequeue",
-                   connection="AzureWebJobsStorage")  # Queue trigger
+@app.queue_trigger(arg_name="msg", queue_name="translatequeue")  # Queue trigger
 def TranslateQueueFunc(msg: func.QueueMessage) -> None:
     video = msg.get_json()
     logging.info('Python queue TranslateQueueFunc function processed a queue item: %s',
@@ -29,4 +28,4 @@ def TranslateQueueFunc(msg: func.QueueMessage) -> None:
         insert_subtitles(target_subtitles, session)
         update_subtitles(source_id, source_subtitles, session)
         update_video(target_id, new_file_name, session) 
-        session.close() 
+        session.close()
