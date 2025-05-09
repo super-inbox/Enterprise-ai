@@ -79,15 +79,42 @@ Create a file named `local.settings.json` in the root:
 
 ---
 
-### 5. Ensure Required Queues and Permissions
+### 5. Configure Function App in Azure
 
-- This Function App depends on the storage account named `videotranslatelatest`.
-- Ensure the following **queues** exist in that storage account:
-  - `translatequeue`
-  - `updatetranslatequeue`
-- In the Azure portal:
-  - Assign a **System Assigned Managed Identity** to the Function App.
-  - Go to the **Storage Account > Access Control (IAM)** and assign the role `Storage Queue Data Contributor` to the Function App's identity.
+Before deploying, ensure your Azure Function App is properly configured:
+
+#### a. ✅ Managed Identity: Enable System-assigned Managed Identity
+
+- In the Azure Portal, go to your **Function App**.
+- Navigate to **Identity** (under "Settings").
+- Set **Status** to **On** for **System assigned managed identity**.
+
+#### b. 📦 Storage Queues: Ensure Required Queues Exist
+
+Make sure the following queues exist in your `videotranslatelatest` storage account:
+
+- `translatequeue`
+- *(Any other queues your function app uses)*
+
+If these queues don't exist, create them using either:
+
+- The **Azure Portal** (Storage Account → Queues)
+- Or the **Azure CLI**:
+
+```bash
+az storage queue create --name translatequeue --account-name <your-storage-account-name>
+```
+
+#### c. 🔐 Grant Function App Access to Storage Account
+
+Give your Function App's managed identity permission to access the storage account:
+
+- In the Azure Portal, go to your **`videotranslatelatest`** storage account.
+- Navigate to **Access control (IAM)**.
+- Click **Add > Add role assignment**.
+- Assign the following role(s) to your Function App's **managed identity**:
+  - **Storage Queue Data Contributor**
+  - *(Optional)* **Storage Blob Data Contributor** – if your app interacts with blobs.
 
 ---
 
