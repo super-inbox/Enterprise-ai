@@ -46,8 +46,8 @@ cd Curify.BackgroundJobs
 ### 2. Create a virtual environment
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # or .\venv\Scripts\activate on Windows
+python3 -m venv venv
+source venv/bin/activate # or .\venv\Scripts\activate on Windows
 ```
 
 ### 3. Install Python dependencies
@@ -74,13 +74,28 @@ Create a file named `local.settings.json` in the root:
 }
 ```
 
-You can get `AzureWebJobsStorage` from your Azure Function App in the portal.
+- Replace `<your_connection_string>` with the value from the **Storage Account** associated with your Azure Function App.
+- ⚠️ **Do not commit this file to source control**. Instead, use environment variables or Azure Key Vault in production.
 
 ---
 
-### 5. Start Function App Locally
+### 5. Ensure Required Queues and Permissions
+
+- This Function App depends on the storage account named `videotranslatelatest`.
+- Ensure the following **queues** exist in that storage account:
+  - `translatequeue`
+  - `updatetranslatequeue`
+- In the Azure portal:
+  - Assign a **System Assigned Managed Identity** to the Function App.
+  - Go to the **Storage Account > Access Control (IAM)** and assign the role `Storage Queue Data Contributor` to the Function App's identity.
+
+---
+
+### 6. Start Function App Locally
 
 ```bash
+export DB_USER_NAME=<your_DB_username>
+export DB_PASSWORD=<your_DB_pwd>
 func start
 ```
 
@@ -88,10 +103,11 @@ You should see output like:
 
 ```
 Functions:
-        TranslateQueueFunc: queueTrigger -> translatequeue
+
+    TranslateQueueFunc: queueTrigger -> translatequeue
 ```
 
-To test locally, add a message to the `translatequeue` in your storage emulator or Azure queue.
+To test locally, add a message to the `translatequeue` using Storage Explorer or Azure CLI.
 
 ---
 
@@ -121,7 +137,7 @@ func azure functionapp publish <YourFunctionAppName>
 ## ✅ Tips
 
 - Use `.funcignore` to skip deploying virtual environments or build artifacts.
-- You can test with real blob and queue messages by linking this with your app’s production queues.
+- Use managed identity and avoid hardcoded secrets.
 - For large dependencies like Whisper/ffmpeg, consider containerization or build locally into `.python_packages`.
 
 ---
