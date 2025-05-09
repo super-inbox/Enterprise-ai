@@ -22,22 +22,22 @@ builder.Services.Configure<FormOptions>(options =>
     options.MultipartBodyLengthLimit = 524288000; // 500 MB limit
 });
 
-//builder.Services.AddAzureClients(clientBuilder =>
-//{
-//    string storageConnection = builder.Configuration["AzureStorage:StorageConnection"]!;
-//    clientBuilder.AddBlobServiceClient(storageConnection);
-//    clientBuilder.AddQueueServiceClient(storageConnection);
-//});
+builder.Services.AddAzureClients(clientBuilder =>
+{
+   string storageConnection = builder.Configuration["AzureStorage:StorageConnection"]!;
+   clientBuilder.AddBlobServiceClient(storageConnection);
+   clientBuilder.AddQueueServiceClient(storageConnection);
+});
 
-//builder.Services.AddSingleton(provider =>
-//{
-//    var connectionString = builder.Configuration["AzureStorage:StorageConnection"]!;
-//    return new Dictionary<string, QueueClient>
-//    {
-//        { "TranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:TranslateQueueName"]) },
-//        { "UpdateTranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:UpdateTranslateQueueName"]) },
-//    };
-//});
+builder.Services.AddSingleton(provider =>
+{
+   var connectionString = builder.Configuration["AzureStorage:StorageConnection"]!;
+   return new Dictionary<string, QueueClient>
+   {
+       { "TranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:TranslateQueueName"]) },
+       { "UpdateTranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:UpdateTranslateQueueName"]) },
+   };
+});
 
 builder.Services.AddHttpClient<FastClient>(client =>
 {

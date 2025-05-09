@@ -10,9 +10,19 @@ from entities.database import get_session
 from entities.db_context import *
 
 app = FastAPI()
-CACHE_DIR = "./video_cache"
+CACHE_DIR = "/tmp/video_cache"
+
+# Check if it exists and create if not
+# Using os.makedirs is slightly safer as it creates parent dirs if needed
+# and doesn't error if the directory already exists by default (Python 3.2+)
+# or you can use os.makedirs(CACHE_DIR, exist_ok=True)
 if not os.path.exists(CACHE_DIR):
-    os.mkdir(CACHE_DIR)
+    try:
+        os.makedirs(CACHE_DIR)
+        print(f"Successfully created cache directory: {CACHE_DIR}") # Optional: for logging
+    except OSError as e:
+        # Log the error but maybe continue if cache is not absolutely critical?
+        print(f"Error creating cache directory {CACHE_DIR}: {e}")
 
 def get_video_path(family_id, video_id):
     return os.path.join(CACHE_DIR, str(family_id), str(video_id))    
