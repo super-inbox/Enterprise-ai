@@ -1,17 +1,34 @@
-﻿using Curify.Studio.API.Entities.Enum;
+﻿using Curify.Studio.API.Entities.Enum; // Assuming VideoStatus is used
 
 namespace Curify.Studio.API.Models.Videos
 {
+    /// <summary>
+    /// DTO for the response after a video has been successfully uploaded.
+    /// Provides basic information about the newly created video entry.
+    /// </summary>
     public class VideoUploadDto
     {
-        public string Id { get; set; }
+        /// <summary>
+        /// The unique identifier for the video.
+        /// </summary>
+        public int VideoId { get; set; }
 
-        public string VideoName { get; set; }
+        /// <summary>
+        /// The original name of the uploaded file.
+        /// </summary>
+        public string OriginalFilename { get; set; } = string.Empty;
 
-        public string Description { get; set; }
-
+        /// <summary>
+        /// The initial status of the video after upload.
+        /// </summary>
         public VideoStatus Status { get; set; }
 
-        public string Language { get; set; }
+        /// <summary>
+        /// The timestamp when the video entry was created.
+        /// </summary>
+        public DateTime CreatedAt { get; set; }
+
+        // Add other properties you want to return after upload if needed
+        // public string OriginalLanguage { get; set; }
     }
 }
