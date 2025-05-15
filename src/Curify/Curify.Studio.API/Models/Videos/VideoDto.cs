@@ -61,7 +61,7 @@ namespace Curify.Studio.API.Models.Videos
         /// The timestamp when the video processing was completed (if applicable).
         /// </summary>
         public DateTime? CompletedAt { get; set; } // Nullable
-
+        public bool IsDeleted { get; set; }
         /// <summary>
         /// A list of the video lines, including original, translated, and edited text.
         /// </summary>

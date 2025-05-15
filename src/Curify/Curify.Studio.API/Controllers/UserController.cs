@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization; // Assuming you will add authorization
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks; // For Task
 using System.Globalization; // Needed for int parsing
+using Curify.Studio.API.Entities; // Needed for the Transaction entity
 
 namespace Curify.Studio.API.Controllers
 {

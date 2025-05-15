@@ -48,7 +48,7 @@ namespace Curify.Studio.API.Profiles
             CreateMap<RechargeRequest, Transaction>()
                 .ForMember(dest => dest.TransactionId, opt => opt.Ignore()) // Database generated
                 .ForMember(dest => dest.UserId, opt => opt.Ignore())      // Set in application logic
-                .ForMember(dest => dest.TransactionType, opt => opt.MapFrom(src => Entities.Enums.TransactionType.CreditPurchase)) // Set transaction type
+                .ForMember(dest => dest.TransactionType, opt => opt.MapFrom(src => Entities.Enum.TransactionType.CreditPurchase)) // Set transaction type
                 .ForMember(dest => dest.TransactionDate, opt => opt.MapFrom(src => DateTime.UtcNow)) // Set timestamp
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => $"Credit Recharge - {src.Amount} {src.Currency}")) // Example description
                 .ForMember(dest => dest.VideoId, opt => opt.Ignore())     // Not related to a video

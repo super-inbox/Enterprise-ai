@@ -111,7 +111,7 @@ namespace Curify.Studio.API.Controllers
             var returnDto = this.Mapper.Map<VideoUploadDto>(video);
 
             RepositoryWrapper.Videos.Create(video);
-            await RepositoryWrapper.Videos.SaveAsync();
+            await RepositoryWrapper.SaveAsync();
 
             // Return CreatedAtRoute pointing to the GetVideoAsync endpoint
             return CreatedAtRoute(
@@ -279,8 +279,8 @@ namespace Curify.Studio.API.Controllers
                  IsDeleted = false // Assuming new translations are not deleted initially
             };
 
-            _repositoryWrapper.Videos.Create(targetVideo); // Create the new video entry
-            await _repositoryWrapper.SaveAsync(); // Save to get the generated targetVideo.VideoId
+            RepositoryWrapper.Videos.Create(targetVideo); // Create the new video entry
+            await RepositoryWrapper.SaveAsync(); // Save to get the generated targetVideo.VideoId
 
             // Create the message payload for the Azure Function App
              var messagePayload = new VideoQueueMessage // Ensure VideoQueueMessage is updated with int IDs and relevant fields
@@ -383,7 +383,7 @@ namespace Curify.Studio.API.Controllers
             }
 
             // Save all changes to the database
-            await RepositoryWrapper.Videos.SaveAsync();
+            await RepositoryWrapper.SaveAsync();
 
             return NoContent(); // Indicate successful update with no content in the response body
         }
@@ -424,7 +424,7 @@ namespace Curify.Studio.API.Controllers
              video.Status = VideoStatus.Preprocessing; // Or a specific "Regenerating" status
              video.UpdatedAt = DateTime.UtcNow;
              RepositoryWrapper.Videos.Update(video); // Ensure the status change is tracked/updated
-             await RepositoryWrapper.Videos.SaveAsync(); // Save the status change immediately
+             await RepositoryWrapper.SaveAsync(); // Save the status change immediately
 
             // Create the message payload for the Azure Function App to trigger regeneration
             var messagePayload = new VideoQueueMessage // Ensure this DTO is suitable or create a new one
@@ -477,7 +477,7 @@ namespace Curify.Studio.API.Controllers
                  video.IsDeleted = true;
                  video.UpdatedAt = DateTime.UtcNow;
                  this.RepositoryWrapper.Videos.Update(video); // Ensure the update is tracked
-                 await RepositoryWrapper.Videos.SaveAsync();
+                 await RepositoryWrapper.SaveAsync();
             // }
 
 
@@ -521,7 +521,7 @@ namespace Curify.Studio.API.Controllers
 
             video.UpdatedAt = DateTime.UtcNow; // Update the timestamp
             RepositoryWrapper.Videos.Update(video); // Ensure the entity is marked for update if not tracked
-            await RepositoryWrapper.Videos.SaveAsync();
+            await RepositoryWrapper.SaveAsync();
 
             return NoContent(); // Indicate successful update
         }

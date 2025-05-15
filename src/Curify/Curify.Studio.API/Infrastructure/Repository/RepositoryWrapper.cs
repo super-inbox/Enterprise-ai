@@ -1,5 +1,6 @@
 ﻿using Curify.Studio.API.Entities; // Assuming ApplicationDbContext is in Entities folder
 using Curify.Studio.API.Infrastructure.Repository.Interfaces;
+using Curify.Studio.API.Infrastructure.Repository.Implementations;
 
 namespace Curify.Studio.API.Infrastructure.Repository
 {

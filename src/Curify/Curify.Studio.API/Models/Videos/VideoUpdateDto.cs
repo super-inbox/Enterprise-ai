@@ -1,70 +1,26 @@
-﻿using Curify.Studio.API.Entities.Enum; // Assuming VideoStatus and AudioOption are used
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Curify.Studio.API.Models.Videos
 {
     /// <summary>
-    /// DTO for retrieving detailed information about a single video, including its lines.
+    /// DTO for requesting updates to video metadata (e.g., name, description).
     /// </summary>
-    public class VideoDto
+    public class VideoUpdateDto
     {
         /// <summary>
-        /// The unique identifier for the video.
+        /// The updated name for the video (optional).
         /// </summary>
-        public int VideoId { get; set; }
+        [StringLength(255, ErrorMessage = "Video name cannot exceed 255 characters.")]
+        public string? VideoName { get; set; }
 
         /// <summary>
-        /// The original name of the uploaded file.
+        /// The updated description for the video (optional).
         /// </summary>
-        public string OriginalFilename { get; set; } = string.Empty;
+        [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
+        public string? Description { get; set; }
 
-        /// <summary>
-        /// The language of the original video.
-        /// </summary>
-        public string OriginalLanguage { get; set; } = string.Empty;
-
-        /// <summary>
-        /// The target language for translation.
-        /// </summary>
-        public string TargetLanguage { get; set; } = string.Empty;
-
-        /// <summary>
-        /// The current processing status of the video.
-        /// </summary>
-        public VideoStatus Status { get; set; }
-
-        /// <summary>
-        /// The duration of the video in minutes.
-        /// </summary>
-        public decimal DurationMinutes { get; set; }
-
-        /// <summary>
-        /// The timestamp when the video was uploaded.
-        /// </summary>
-        public DateTime UploadTimestamp { get; set; }
-
-        /// <summary>
-        /// The selected audio option for the video (original or AI audio).
-        /// </summary>
-        public AudioOption AudioOption { get; set; }
-
-        /// <summary>
-        /// The number of speakers detected or specified for the video.
-        /// </summary>
-        public int SpeakerCount { get; set; }
-
-        /// <summary>
-        /// Indicates whether subtitles were requested for the video.
-        /// </summary>
-        public bool SubtitlesEnabled { get; set; }
-
-        /// <summary>
-        /// The timestamp when the video processing was completed (if applicable).
-        /// </summary>
-        public DateTime? CompletedAt { get; set; } // Nullable
-
-        /// <summary>
-        /// A list of the video lines, including original, translated, and edited text.
-        /// </summary>
-        public List<VideoLineDto> Lines { get; set; } = new List<VideoLineDto>();
+        // IMPORTANT: Do NOT include sensitive or system-managed fields here
+        // like Status, FilePath, UserId, CreditsCost, UploadTimestamp, etc.
+        // The user should only be able to update specific metadata fields.
     }
 }

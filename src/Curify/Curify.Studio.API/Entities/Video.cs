@@ -53,7 +53,7 @@ namespace Curify.Studio.API.Entities
         public decimal CreditsCost { get; set; }
 
         public DateTime? CompletedAt { get; set; } // Nullable until processing is complete
-
+        public bool IsDeleted { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
