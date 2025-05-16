@@ -1,96 +1,27 @@
-# Do not include azure-functions-worker in this file
-# The Python Worker is managed by the Azure Functions platform
-# Manually managing azure-functions-worker may cause unexpected issues
+# Build/Packaging tools (often useful, but not strictly runtime app deps)
+wheel
+setuptools>=42
 
+# Core AI/ML dependencies
 numpy==1.26.4
-azure-functions
-moviepy
-whisper
-transformers
-gtts
-torch
-torchvision
-torchaudio
-sentencepiece
-sqlmodel
-azure-identity
-pyodbc
-azure-storage-blob
-fastapi
-uvicorn
-# aiohappyeyeballs==2.4.6
-# aiohttp==3.11.13
-# aiosignal==1.3.2
-# annotated-types==0.7.0
-# async-timeout==5.0.1
-# attrs==25.1.0
-# azure-core==1.32.0
-# azure-functions==1.21.3
-# azure-identity==1.20.0
-# azure-storage-blob==12.24.1
-# certifi==2025.1.31
-# cffi==1.17.1
-# charset-normalizer==3.4.1
-# click==8.1.8
-# colorama==0.4.6
-# cryptography==44.0.2
-# decorator==5.2.1
-# filelock==3.17.0
-# frozenlist==1.5.0
-# fsspec==2025.2.0
-# furl==2.1.3
-# greenlet==3.1.1
-# gTTS==2.5.4
-# huggingface-hub==0.29.1
-# idna==3.10
-# imageio==2.37.0
-# imageio-ffmpeg==0.6.0
-# isodate==0.7.2
-# Jinja2==3.1.5
-# joblib==1.4.2
-# llvmlite==0.43.0
-# MarkupSafe==3.0.2
-# more-itertools==10.6.0
-# moviepy==2.1.2
-# mpmath==1.3.0
-# msal==1.31.1
-# msal-extensions==1.2.0
-# multidict==6.1.0
-# networkx==3.2.1
-# numba==0.60.0
-# numpy==2.0.2
-# openai-whisper @ git+https://github.com/openai/whisper.git@517a43ecd132a2089d85f4ebc044728a71d49f6e
-# orderedmultidict==1.0.1
-# packaging==24.2
-# pillow==10.4.0
-# portalocker==2.10.1
-# proglog==0.1.10
-# propcache==0.3.0
-# pycparser==2.22
-# pydantic==2.10.6
-# pydantic_core==2.27.2
-# PyJWT==2.10.1
-# pyodbc==5.2.0
-# python-dateutil==2.9.0.post0
-# python-dotenv==1.0.1
-# PyYAML==6.0.2
-# regex==2024.11.6
-# requests==2.32.3
-# sacremoses==0.1.1
-# safetensors==0.5.3
-# sentencepiece==0.2.0
-# six==1.17.0
-# SQLAlchemy==2.0.38
-# sqlmodel==0.0.23
-# sympy==1.13.1
-# tiktoken==0.9.0
-# tokenizers==0.21.0
-# torch==2.6.0
-# torchaudio==2.6.0
-# torchvision==0.21.0
-# tqdm==4.67.1
-# transformers==4.49.0
-# typing_extensions==4.12.2
-# urllib3==2.3.0
-# whisper==1.1.10
-# yarl==1.18.3
+torch==2.6.0  # Or the version best suited for your GPU/CPU (e.g., 'torch==2.6.0+cpu' if no GPU)
+transformers==4.49.0
+openai
+pillow
+cvxpy
+demucs==4.0.1
+
+# Coqui TTS
+coqpit-config
+coqui-tts==0.26.0
+
+# Audio/Video processing
+moviepy==1.0.3
+pydub # Added: used by _extract_background_audio
+
+# Diarization (Required for your code)
+pyannote.audio # Uncommented
+
+# Optional, but often beneficial for audio pipelines
+torchaudio # Uncommented
+soundfile # Uncommented
