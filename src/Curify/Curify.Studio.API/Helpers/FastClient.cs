@@ -1,32 +1,45 @@
-﻿using Curify.Studio.API.Entities; // Needed for VideoQueueMessage or other entities
+﻿using Azure.Storage.Queues; // Needed for QueueClient
+using Curify.Studio.API.Entities; // Needed for entities used in messages (if any)
 using Curify.Studio.API.Models.Videos; // Needed for VideoQueueMessage
-using Newtonsoft.Json; // Needed for JsonConvert
-using System.Text; // Needed for Encoding.UTF8
-using System.Net.Http; // Needed for HttpClient
+using Newtonsoft.Json; // Needed for JsonConvert (for serialization)
+using System.Collections.Generic; // Needed for Dictionary
 using System.Threading.Tasks; // Needed for Task
-using System; // Needed for Uri and Guid
+using System; // Needed for Exception, InvalidOperationException
 using Microsoft.Extensions.Logging; // Needed for ILogger
+using System.Text; // Needed for Encoding (although not strictly needed for SendMessageAsync)
 
 namespace Curify.Studio.API.Helpers
 {
+    /// <summary>
+    /// Client for interacting with Azure services, specifically Queue Storage for video processing messages.
+    /// </summary>
     public class FastClient // Renamed from Helpers to clarify its role
     {
-        private readonly HttpClient client;
-        private readonly ILogger<FastClient> logger; // Added readonly
+        // Removed HttpClient dependency
+        private readonly Dictionary<string, QueueClient> _queueClients;
+        private readonly ILogger<FastClient> _logger; // Added readonly
 
-        public FastClient(HttpClient client, ILogger<FastClient> logger) // Added ILogger injection
+        // Renamed constructor to accept QueueClient dictionary
+        public FastClient(Dictionary<string, QueueClient> queueClients, ILogger<FastClient> logger)
         {
-            this.client = client;
-            // Set BaseAddress in Program.cs where the HttpClient is configured, not here
-            // This allows configuration via appsettings.json
-            // this.client.BaseAddress = new Uri("https://studio-fast-api.azurewebsites.net");
+            _queueClients = queueClients ?? throw new ArgumentNullException(nameof(queueClients));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-            this.client.DefaultRequestHeaders.Add("Accept", "application/json");
-            this.logger = logger; // Assign injected logger
+            // Basic check to ensure required queues are present
+            if (!_queueClients.ContainsKey("TranslateQueue"))
+            {
+                throw new InvalidOperationException("TranslateQueue client is not configured.");
+            }
+            if (!_queueClients.ContainsKey("UpdateTranslateQueue"))
+            {
+                throw new InvalidOperationException("UpdateTranslateQueue client is not configured.");
+            }
+
+            // No HttpClient configuration needed here
         }
 
         /// <summary>
-        /// Sends a request to the Azure Function App to initiate video translation.
+        /// Sends a message to the translation queue to initiate video translation.
         /// </summary>
         /// <param name="message">The video queue message payload.</param>
         /// <returns>A Task representing the asynchronous operation.</returns>
@@ -34,34 +47,31 @@ namespace Curify.Studio.API.Helpers
         {
             try
             {
-                var requestId = Guid.NewGuid().ToString();
-                // Use a specific endpoint for translation on your Azure Function App
-                using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "translate"); // Assuming "translate" is the route
-                requestMessage.Headers.Add("X-Request-ID", requestId);
-                requestMessage.Content = new StringContent(JsonConvert.SerializeObject(message), Encoding.UTF8, "application/json");
+                if (!_queueClients.TryGetValue("TranslateQueue", out var translateQueueClient) || translateQueueClient == null)
+                {
+                    _logger.LogError("TranslateQueue client is not available.");
+                    throw new InvalidOperationException("TranslateQueue client is not available.");
+                }
 
-                this.logger.LogInformation($"Sending translate request to Function App for VideoId: {message.SourceVideoId}");
+                // Serialize the message payload to JSON
+                string messageText = JsonConvert.SerializeObject(message);
 
-                var response = await this.client.SendAsync(requestMessage);
-                response.EnsureSuccessStatusCode(); // Throw HttpRequestException for bad status codes
+                _logger.LogInformation($"Sending translate message to queue for VideoId: {message.SourceVideoId}");
 
-                this.logger.LogInformation($"Translate request successful for VideoId: {message.SourceVideoId}");
+                // Send the message to the queue
+                await translateQueueClient.SendMessageAsync(messageText);
+
+                _logger.LogInformation($"Translate message sent to queue successfully for VideoId: {message.SourceVideoId}");
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex)
             {
-                this.logger.LogError(ex, $"Error sending translate request to Function App for VideoId: {message.SourceVideoId}");
-                // Depending on your error handling strategy, you might re-throw or handle differently
-                throw;
-            }
-             catch (Exception ex) // Catch other potential exceptions during serialization/sending
-            {
-                this.logger.LogError(ex, $"An unexpected error occurred while sending translate request for VideoId: {message.SourceVideoId}");
+                _logger.LogError(ex, $"An error occurred while sending translate message to queue for VideoId: {message.SourceVideoId}");
                 throw;
             }
         }
 
         /// <summary>
-        /// Sends a request to the Azure Function App to initiate video regeneration.
+        /// Sends a message to the update/regeneration queue to initiate video regeneration.
         /// </summary>
         /// <param name="message">The video queue message payload.</param>
         /// <returns>A Task representing the asynchronous operation.</returns>
@@ -69,28 +79,25 @@ namespace Curify.Studio.API.Helpers
         {
             try
             {
-                var requestId = Guid.NewGuid().ToString();
-                // Use a specific endpoint for regeneration on your Azure Function App
-                using var requestMessage = new HttpRequestMessage(HttpMethod.Post, "regenerate"); // Assuming "regenerate" is the route
-                requestMessage.Headers.Add("X-Request-ID", requestId);
-                requestMessage.Content = new StringContent(JsonConvert.SerializeObject(message), Encoding.UTF8, "application/json");
+                if (!_queueClients.TryGetValue("UpdateTranslateQueue", out var updateTranslateQueueClient) || updateTranslateQueueClient == null)
+                {
+                    _logger.LogError("UpdateTranslateQueue client is not available.");
+                    throw new InvalidOperationException("UpdateTranslateQueue client is not available.");
+                }
 
-                 this.logger.LogInformation($"Sending regeneration request to Function App for VideoId: {message.SourceVideoId}");
+                // Serialize the message payload to JSON
+                string messageText = JsonConvert.SerializeObject(message);
 
-                var response = await this.client.SendAsync(requestMessage);
-                response.EnsureSuccessStatusCode(); // Throw HttpRequestException for bad status codes
+                _logger.LogInformation($"Sending regeneration message to queue for VideoId: {message.SourceVideoId}");
 
-                this.logger.LogInformation($"Regeneration request successful for VideoId: {message.SourceVideoId}");
+                // Send the message to the queue
+                await updateTranslateQueueClient.SendMessageAsync(messageText);
+
+                _logger.LogInformation($"Regeneration message sent to queue successfully for VideoId: {message.SourceVideoId}");
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex)
             {
-                this.logger.LogError(ex, $"Error sending regeneration request to Function App for VideoId: {message.SourceVideoId}");
-                // Depending on your error handling strategy, you might re-throw or handle differently
-                throw;
-            }
-             catch (Exception ex) // Catch other potential exceptions during serialization/sending
-            {
-                this.logger.LogError(ex, $"An unexpected error occurred while sending regeneration request for VideoId: {message.SourceVideoId}");
+                _logger.LogError(ex, $"An error occurred while sending regeneration message to queue for VideoId: {message.SourceVideoId}");
                 throw;
             }
         }

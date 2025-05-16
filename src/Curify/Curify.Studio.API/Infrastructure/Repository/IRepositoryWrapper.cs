@@ -10,6 +10,7 @@ namespace Curify.Studio.API.Infrastructure.Repository
         IUserRepository Users { get; }
         IVideoRepository Videos { get; }
         // Add interfaces for other specific repositories here
+        ITransactionRepository Transactions { get; } // Add the Transaction repository interface
 
         Task SaveAsync(); // Method to save all changes in the current unit of work
     }

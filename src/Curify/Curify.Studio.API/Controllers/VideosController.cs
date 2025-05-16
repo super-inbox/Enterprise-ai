@@ -1,24 +1,24 @@
 ﻿using AutoMapper;
 using Azure.Storage.Blobs;
-using Azure.Storage.Queues; // Keep if potentially used by FastClient or future
-using Curify.Studio.API.Entities; // Use the top-level Entities namespace
-using Curify.Studio.API.Entities.Enum; // Use the correct Enums namespace
-using Curify.Studio.API.Helpers; // Assuming FastClient is here
+using Azure.Storage.Queues;
+using Curify.Studio.API.Entities;
+using Curify.Studio.API.Entities.Enum;
+using Curify.Studio.API.Helpers;
 using Curify.Studio.API.Infrastructure.Repository;
-using Curify.Studio.API.Models.DtoParameters; // Assuming VideoResourceParameters is here
-using Curify.Studio.API.Models.Videos; // Assuming your Video DTOs are here
+using Curify.Studio.API.Models.DtoParameters;
+using Curify.Studio.API.Models.Videos;
 using Microsoft.AspNetCore.Mvc;
-using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Globalization; // Needed for int parsing
-using Microsoft.AspNetCore.Authorization; // Assuming you will add authorization
+using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims; // Needed for ClaimTypes
 
 namespace Curify.Studio.API.Controllers
 {
     [Route("api/users/{userId}/videos")]
     [ApiController]
-    // [Authorize] // Require authentication to access video endpoints
+    [Authorize] // Require authentication to access video endpoints
     public class VideoController : ControllerBase
     {
         private IRepositoryWrapper RepositoryWrapper { get; }
@@ -28,22 +28,24 @@ namespace Curify.Studio.API.Controllers
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 
-        private readonly FastClient client; // Used to communicate with Azure Function App
+        private readonly FastClient client; // Used to communicate with Azure Function App (Queue based now)
         private readonly BlobContainerClient blobContainerClient; // For Blob Storage interaction
+        private readonly ILogger<VideoController> _logger; // Inject Logger
+
 
         public VideoController(
-            IConfiguration configuration, // Keep if needed for FastClient or other configs
+            IConfiguration configuration,
             IRepositoryWrapper repositoryWrapper,
             IMapper mapper,
             FastClient client,
-            //Dictionary<string, QueueClient> queueClients, // Commented out, assuming FastClient handles queuing
-            BlobContainerClient blobContainerClient)
+            BlobContainerClient blobContainerClient,
+            ILogger<VideoController> logger) // Inject Logger
         {
             this.RepositoryWrapper = repositoryWrapper;
             this.Mapper = mapper;
             this.client = client;
-            //queueClients.TryGetValue("TranslateQueue", out this.queueClient!);
             this.blobContainerClient = blobContainerClient;
+            _logger = logger; // Assign Logger
         }
 
         [HttpPost("upload")]
@@ -51,9 +53,19 @@ namespace Curify.Studio.API.Controllers
         public async Task<IActionResult> UploadVideoAsync(
             [FromRoute] string userId, IFormFile file, [FromForm] string language, [FromForm] string? description)
         {
-            // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+            // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+
+            // Parse userId from string route parameter to int
+            if (!int.TryParse(userId, out int userIdInt))
+            {
+                return BadRequest("Invalid user ID format.");
+            }
+
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
 
 
             if (file == null || file.Length == 0)
@@ -66,83 +78,89 @@ namespace Curify.Studio.API.Controllers
                 return BadRequest("Missing language params.");
             }
 
-            // Parse userId from string route parameter to int
-            if (!int.TryParse(userId, out int userIdInt))
-            {
-                return BadRequest("Invalid user ID format.");
-            }
 
             // Generate a unique blob name
-            string blobName = $"{userIdInt}/{Guid.NewGuid()}_{file.FileName}"; // Suggest including user ID in path
+            string blobName = $"{userIdInt}/{Guid.NewGuid()}_{file.FileName}";
             BlobClient blob = this.blobContainerClient.GetBlobClient(blobName);
 
-            // Check if blob already exists (optional, depending on your overwrite policy)
-            // if (await blob.ExistsAsync()) { /* Handle existing blob */ }
-
-            using (var fileStream = file.OpenReadStream())
+            // Upload the file to blob storage
+            try
             {
-                await blob.UploadAsync(fileStream, overwrite: true); // Use overwrite: true or handle conflict
+                 using (var fileStream = file.OpenReadStream())
+                {
+                    await blob.UploadAsync(fileStream, overwrite: false); // Use overwrite: false to prevent accidental overwrite
+                }
             }
+            catch (Azure.RequestFailedException ex) when (ex.Status == 409)
+            {
+                 _logger.LogError($"Blob {blobName} already exists during upload: {ex.Message}");
+                 return Conflict($"A file with the name {file.FileName} already exists. Please rename and try again."); // Or handle duplicates differently
+            }
+             catch (Exception ex)
+             {
+                 _logger.LogError($"Error uploading blob {blobName}: {ex.Message}");
+                 return StatusCode(500, "Error uploading video file.");
+             }
 
-            // Create the Video entity
+
+            // Create the Video entity for the original upload
             var video = new Video
             {
                 // VideoId will be generated by the database (IDENTITY)
-                UserId = userIdInt, // Assign the parsed integer user ID
+                UserId = userIdInt,
                 OriginalFilename = file.FileName,
                 StoredFilename = blobName, // Store the blob path/name
                 UploadTimestamp = DateTime.UtcNow,
-                Status = VideoStatus.Uploaded, // Initial status
-                OriginalLanguage = language, // Original language from form
-                TargetLanguage = string.Empty, // Target language will be set during translation request
-                AudioOption = AudioOption.Original, // Default audio option
-                SpeakerCount = 0, // Will be determined during processing
-                SubtitlesEnabled = false, // Will be determined during processing
-                DurationMinutes = (decimal)file.Length / (1024 * 1024) / 10, // Estimate duration from size (Needs actual duration extraction later)
-                CreditsCost = 0, // Cost determined after processing
+                Status = VideoStatus.Uploaded,
+                OriginalLanguage = language,
+                TargetLanguage = string.Empty, // No target language on original upload
+                AudioOption = AudioOption.NoClone, // Default for original
+                SpeakerCount = 0, // Determined during processing
+                SubtitlesEnabled = false, // Determined during processing
+                // Need to get actual video duration here! File.Length is just size.
+                // This requires a video processing library or service to get metadata.
+                DurationMinutes = (decimal)file.Length / (1024 * 1024) / 10, // **Placeholder: Needs actual duration extraction**
+                CreditsCost = 0,
                 CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-                // Description is in your original code, add if needed in Video entity
-                // FamilyId is in your original code, consider if needed with integer IDs
-                // IsDeleted is in your original code, add if needed in Video entity
+                UpdatedAt = DateTime.UtcNow,
+                 IsDeleted = false // Assuming IsDeleted property exists
             };
-
-            // Map to a DTO for the response if needed (Ensure VideoUploadDto matches the entity properties you want to return)
-            var returnDto = this.Mapper.Map<VideoUploadDto>(video);
 
             RepositoryWrapper.Videos.Create(video);
             await RepositoryWrapper.SaveAsync();
 
-            // Return CreatedAtRoute pointing to the GetVideoAsync endpoint
+            var returnDto = this.Mapper.Map<VideoUploadDto>(video);
+
             return CreatedAtRoute(
                 nameof(GetVideoAsync),
-                new { userId = userId, videoId = video.VideoId.ToString() }, // Use the generated integer ID, converted back to string for route
+                new { userId = userId, videoId = video.VideoId.ToString() },
                 returnDto);
         }
 
         [HttpGet("{videoId}", Name = nameof(GetVideoAsync))]
         public async Task<IActionResult> GetVideoAsync([FromRoute] string userId, [FromRoute] string videoId)
         {
-            // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+            // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
             }
 
-            // Use the repository method that includes VideoLines
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
+
             var video = await this.RepositoryWrapper.Videos.GetVideoWithLinesAsync(videoIdInt);
 
-            // Check if video exists and belongs to the user
             if (video == null || video.UserId != userIdInt)
             {
                 return NotFound("Video not found or does not belong to the user.");
             }
 
-            // Map the Video entity and its VideoLines to the updated VideoDto
             var returnDto = this.Mapper.Map<VideoDto>(video);
 
             return Ok(returnDto);
@@ -152,164 +170,254 @@ namespace Curify.Studio.API.Controllers
         public async Task<ActionResult<IEnumerable<VideoDto>>> GetVideosAsync(
             [FromRoute] string userId, [FromQuery] VideoResourceParameters parameters)
         {
-             // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId from string route parameter to int
+            // Parse userId
             if (!int.TryParse(userId, out int userIdInt))
             {
                 return BadRequest("Invalid user ID format.");
             }
 
-            // Assuming your GetAllAsync takes int userId and returns mapped DTOs or entities to be mapped here
-            // Let's assume it returns entities and map them here.
-            // Note: If GetAllAsync returns a custom PagedList<Video>, you'll need to map that to PagedList<VideoDto>
-            var videos = await this.RepositoryWrapper.Videos.GetAllAsync(userIdInt, parameters);
-
-            // Map the collection of Video entities to VideoDto (ensure your mapper handles this)
-            var videoDtos = this.Mapper.Map<IEnumerable<VideoDto>>(videos); // Assuming VideoDto mapping doesn't include lines for list view
-
-            // Original pagination logic - keep as is, assuming VideoResourceParameters and ResourceUriType are defined
-            // You'll need to calculate pagination metadata based on the results from GetAllAsync
-            // If GetAllAsync returns a standard IEnumerable, you might need to fetch TotalCount separately
-            // or modify GetAllAsync to return a custom PagedList<T> type that includes total count.
-
-            // Placeholder pagination metadata - needs to be populated correctly based on GetAllAsync result
-            var paginationMetadata = new
+             if (authenticatedUserId != userIdInt)
             {
-                totalCount = 0, // Replace with actual total count from repository
-                pageSize = parameters.PageSize,
-                currentPage = parameters.PageNumber,
-                totalPages = 0, // Replace with actual total pages
-                previousPageLink = (string?)null,
-                nextPageLink = (string?)null
-            };
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
 
-             // If your GetAllAsync returns a custom PagedList<Video> with properties like TotalCount, HasPrevious, HasNext
+
+            // Assuming your GetAllAsync returns a paginated list or IEnumerable
+             var videos = await this.RepositoryWrapper.Videos.GetAllAsync(userIdInt, parameters); // Needs to return PagedList for full pagination metadata
+
+            var videoDtos = this.Mapper.Map<IEnumerable<VideoDto>>(videos);
+
+            // **Pagination Metadata Placeholder - Requires GetAllAsync to return PagedList<T>**
+            // The following requires your repository method GetAllAsync to return a type
+            // that contains properties like TotalCount, HasPrevious, HasNext, etc.
+            // If it returns IEnumerable<Video>, you need to adjust this.
             /*
-            var pagedVideos = await this.RepositoryWrapper.Videos.GetAllPagedAsync(userIdInt, parameters); // Assuming a paged method
+            var pagedVideos = videos as PagedList<Video>; // Cast if GetAllAsync returns PagedList
 
-            var videoDtos = this.Mapper.Map<IEnumerable<VideoDto>>(pagedVideos);
-
-            var previousPageLink = pagedVideos.HasPrevious ?
+            var previousPageLink = pagedVideos?.HasPrevious == true ?
                  CreateVideosResourceUri(parameters, ResourceUriType.PreviousPage) : null;
-            var nextPageLink = pagedVideos.HasNext ?
+            var nextPageLink = pagedVideos?.HasNext == true ?
                  CreateVideosResourceUri(parameters, ResourceUriType.NextPage) : null;
 
             var paginationMetadata = new
             {
-                totalCount = pagedVideos.TotalCount,
-                pageSize = pagedVideos.PageSize,
-                currentPage = pagedVideos.CurrentPage,
-                totalPages = pagedVideos.TotalPages,
+                totalCount = pagedVideos?.TotalCount ?? 0,
+                pageSize = pagedVideos?.PageSize ?? parameters.PageSize,
+                currentPage = pagedVideos?.CurrentPage ?? parameters.PageNumber,
+                totalPages = pagedVideos?.TotalPages ?? 0,
                 previousPageLink,
                 nextPageLink
             };
             */
 
+             // Minimal pagination metadata if GetAllAsync returns just IEnumerable
+             var paginationMetadata = new
+             {
+                 totalCount = 0, // Cannot get total without separate count query or PagedList
+                 pageSize = parameters.PageSize,
+                 currentPage = parameters.PageNumber,
+                 totalPages = 0,
+                 previousPageLink = (string?)null,
+                 nextPageLink = (string?)null
+             };
+
+
             Response.Headers.Append("X-Pagination", JsonSerializer.Serialize(
                 paginationMetadata, this.jsonSerializerOptions));
 
-             return Ok(videoDtos); // Return the mapped DTOs
+             return Ok(videoDtos);
         }
 
-        [HttpPost("{videoId}/translate")] // Changed route name for clarity
+        /// <summary>
+        /// Initiates a new video translation job for an existing original video.
+        /// Creates a new video entity for the translated version.
+        /// </summary>
+        /// <param name="userId">The ID of the user.</param>
+        /// <param name="videoId">The ID of the original video to translate.</param>
+        /// <param name="translationRequest">Translation parameters.</param>
+        /// <returns>Details of the newly created translated video job.</returns>
+        [HttpPost("{videoId}/translate")]
         public async Task<IActionResult> VideoTranslationAsync(
              [FromRoute] string userId,
-             [FromRoute] string videoId,
-             [FromBody] VideoTranslationRequest translationRequest) // Use a request body for translation parameters
+             [FromRoute] string videoId, // This is the ID of the ORIGINAL video
+             [FromBody] VideoTranslationRequest translationRequest)
         {
-            // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+            // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and original videoId
+            if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int originalVideoIdInt))
+            {
+                return BadRequest("Invalid user or original video ID format.");
+            }
+
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
+
+
+            // 1. Get the original video
+            var originalVideo = await this.RepositoryWrapper.Videos.GetVideoAsync(originalVideoIdInt);
+            if (originalVideo == null || originalVideo.UserId != userIdInt)
+            {
+                return NotFound("Original video not found or does not belong to the user.");
+            }
+
+            // Basic validation of translation parameters
+             if (string.IsNullOrEmpty(translationRequest.TargetLanguage))
+            {
+                 return BadRequest("Target language is required.");
+             }
+            // Add checks for supported languages if needed
+
+            // --- Optional: Implement Credit Hold Check Here ---
+            // Before creating the job and putting it on the queue, check if the user
+            // has enough available credits (CurrentCredits - CreditsOnHold) for this job.
+            // You'd need an estimated cost calculation here.
+            // if (!_creditService.CanSubmitJob(userIdInt, estimatedCost)) { return BadRequest("Insufficient credits."); }
+            // Then, place the estimated cost on hold. (_creditService.PlaceHold(userIdInt, estimatedCost))
+            // This requires the Credit Hold logic discussed previously.
+
+
+            // 2. Create a NEW video entity for the translated version
+            var translatedVideo = new Video
+            {
+                // VideoId will be generated by the database
+                UserId = userIdInt, // Linked to the same user
+                OriginalFilename = originalVideo.OriginalFilename, // Keep original filename concept
+                StoredFilename = string.Empty, // Path to translated video will be set by function app
+                UploadTimestamp = DateTime.UtcNow, // Timestamp for THIS translation job entry
+                Status = VideoStatus.Preprocessing, // Initial status for the translation job
+                OriginalLanguage = originalVideo.OriginalLanguage, // The language of the source video
+                TargetLanguage = translationRequest.TargetLanguage, // The requested target language
+                AudioOption = translationRequest.AudioOption, // Options from request
+                SpeakerCount = translationRequest.SpeakerCount, // Options from request
+                SubtitlesEnabled = translationRequest.SubtitlesEnabled, // Options from request
+                DurationMinutes = originalVideo.DurationMinutes, // Duration is the same as original
+                CreditsCost = 0, // Cost calculated upon completion
+                CompletedAt = null,
+                CreatedAt = DateTime.UtcNow, // Timestamp for THIS translated video entry
+                UpdatedAt = DateTime.UtcNow,
+                 IsDeleted = false, // Assuming new translations are not deleted initially
+                // Add a foreign key property to link to the original video if you want optional grouping
+                // SourceVideoId = originalVideoIdInt, // Requires this property on Video entity
+            };
+
+            // Create the new video entity in the database
+            RepositoryWrapper.Videos.Create(translatedVideo);
+            await RepositoryWrapper.SaveAsync(); // Save to get the generated translatedVideo.VideoId
+
+            // 3. Create the message payload for the Azure Function App
+             var messagePayload = new VideoQueueMessage
+            {
+                 SourceVideoId = originalVideoIdInt, // Pass the ORIGINAL video ID (Function App might need it)
+                 TargetVideoId = translatedVideo.VideoId, // Pass the NEWLY CREATED translated video ID
+                 SourceFilePath = originalVideo.StoredFilename, // Use StoredFilename of the ORIGINAL
+                 SourceLanguage = originalVideo.OriginalLanguage,
+                 TargetLanguage = translationRequest.TargetLanguage,
+                 AudioOption = translationRequest.AudioOption,
+                 SpeakerCount = translationRequest.SpeakerCount,
+                 SubtitlesEnabled = translationRequest.SubtitlesEnabled,
+                 JobType = "InitialTranslation" // Indicate job type
+                 // Add callback URL for status updates
+                 // CallbackUrl = Url.Action(nameof(ProcessCompletion), "ProcessingCallback", new { videoId = translatedVideo.VideoId }, Request.Scheme) // Example callback URL
+             };
+
+            // 4. Send the message to the Azure Function App queue
+             await this.client.PostTranslateAsync(messagePayload); // Assuming FastClient sends to translate queue
+
+            // Map the newly created translatedVideo entity to a DTO for the response
+            var returnDto = this.Mapper.Map<VideoUploadDto>(translatedVideo); // Reusing Upload DTO, or create a more suitable one
+
+            // Return CreatedAtRoute pointing to the GetVideoAsync endpoint for the *newly created translated* video
+            return CreatedAtRoute(
+                nameof(GetVideoAsync),
+                new { userId = userId, videoId = translatedVideo.VideoId.ToString() },
+                returnDto);
+
+        }
+
+        /// <summary>
+        /// Initiates a regeneration job for an EXISTING video (original or translated),
+        /// typically after lines have been edited. Operates on the existing video entity.
+        /// </summary>
+        // Keep this endpoint as is - it works on an existing video ID
+        [HttpPost("{videoId}/regenerate")]
+        public async Task<IActionResult> RegenerateVideoAsync(
+            [FromRoute] string userId, [FromRoute] string videoId)
+        {
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
             }
 
-            var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt); // Get the original video
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
 
-            // Check if video exists and belongs to the user
+            // Verify the video exists and belongs to the user
+            var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
             if (video == null || video.UserId != userIdInt)
             {
                 return NotFound("Video not found or does not belong to the user.");
             }
 
-            // Validate translationRequest parameters (e.g., target language, audio options)
-            if (string.IsNullOrEmpty(translationRequest.TargetLanguage))
+            // Check if the video is in a state that allows regeneration (e.g., Completed, or after editing)
+            // Avoid regenerating if it's already processing
+             if (video.Status == VideoStatus.Preprocessing ||
+                 video.Status == VideoStatus.Transcribing ||
+                 video.Status == VideoStatus.Translating ||
+                 video.Status == VideoStatus.Dubbing)
+             {
+                 return BadRequest("Video is currently processing. Cannot regenerate.");
+             }
+
+
+            // --- Optional: Implement Credit Hold Check for Regeneration ---
+            // Regeneration might also cost credits. Estimate the cost and place a hold
+            // if (!_creditService.CanSubmitJob(userIdInt, estimatedRegenerationCost)) { return BadRequest("Insufficient credits for regeneration."); }
+            // _creditService.PlaceHold(userIdInt, estimatedRegenerationCost)
+
+            // Update video status to indicate processing
+             video.Status = VideoStatus.Preprocessing; // Or a specific "Regenerating" status
+             video.UpdatedAt = DateTime.UtcNow;
+             RepositoryWrapper.Videos.Update(video);
+             await RepositoryWrapper.SaveAsync(); // Save the status change immediately
+
+
+            // Create the message payload for the Azure Function App to trigger regeneration
+            var messagePayload = new VideoQueueMessage
             {
-                 return BadRequest("Target language is required.");
-            }
-            // Add more validation as needed
-
-            // --- Logic to handle creating or updating a target language video entry ---
-            // This part needs careful implementation based on how you link original and translated videos
-            // with integer IDs (potentially using a SourceVideoId foreign key or a linking entity).
-
-            // Find if a translated version to this target language already exists for this original video
-            // This requires a repository method to find linked translated videos.
-            // Example: var existingTranslatedVideo = await _repositoryWrapper.Videos.GetTranslatedVideoAsync(videoIdInt, translationRequest.TargetLanguage);
-
-            // For simplicity in this example, let's assume we are creating a *new* video entry
-            // for the translated version. You'll need to link it back to the original.
-
-            var targetVideo = new Video
-            {
-                // VideoId will be generated by the database
-                UserId = userIdInt,
-                OriginalFilename = video.OriginalFilename, // Keep original filename concept
-                StoredFilename = string.Empty, // Path to translated video will be set by function app
-                UploadTimestamp = DateTime.UtcNow, // Or a new timestamp? Depends on model
-                Status = VideoStatus.Preprocessing, // Initial status for the translation job
-                OriginalLanguage = video.OriginalLanguage, // Original language of the source
-                TargetLanguage = translationRequest.TargetLanguage,
-                AudioOption = translationRequest.AudioOption,
-                SpeakerCount = translationRequest.SpeakerCount,
-                SubtitlesEnabled = translationRequest.SubtitlesEnabled,
-                DurationMinutes = video.DurationMinutes, // Duration is the same as original
-                CreditsCost = 0, // Cost calculated after processing
-                CompletedAt = null,
-                CreatedAt = DateTime.UtcNow, // Timestamp for this translated video entry
-                UpdatedAt = DateTime.UtcNow,
-                // Add a foreign key property to link to the original video
-                // SourceVideoId = videoIdInt, // Requires this property on Video entity
-                 IsDeleted = false // Assuming new translations are not deleted initially
+                SourceVideoId = video.VideoId, // Pass the ID of the video being regenerated
+                TargetVideoId = video.VideoId, // For regeneration, Source and Target are the same entity
+                SourceFilePath = video.StoredFilename, // Path of the video to regenerate from
+                SourceLanguage = video.OriginalLanguage,
+                TargetLanguage = video.TargetLanguage, // Use the video's current target language
+                AudioOption = video.AudioOption, // Use the video's current options
+                SpeakerCount = video.SpeakerCount,
+                SubtitlesEnabled = video.SubtitlesEnabled,
+                JobType = "Regeneration" // Indicate job type
+                // Include callback URL for status updates
+                // CallbackUrl = Url.Action(nameof(ProcessCompletion), "ProcessingCallback", new { videoId = video.VideoId }, Request.Scheme) // Example callback URL
             };
 
-            RepositoryWrapper.Videos.Create(targetVideo); // Create the new video entry
-            await RepositoryWrapper.SaveAsync(); // Save to get the generated targetVideo.VideoId
+            // 5. Send the message to the Azure Function App queue (maybe a different queue for regeneration?)
+            await this.client.PostRegenerationAsync(messagePayload); // Assuming FastClient sends to update/regeneration queue
 
-            // Create the message payload for the Azure Function App
-             var messagePayload = new VideoQueueMessage // Ensure VideoQueueMessage is updated with int IDs and relevant fields
-            {
-                 SourceVideoId = videoIdInt, // Pass the original video ID
-                 TargetVideoId = targetVideo.VideoId, // Pass the newly created target (translated) video ID
-                 SourceFilePath = video.StoredFilename, // Use StoredFilename of the original
-                 SourceLanguage = video.OriginalLanguage,
-                 TargetLanguage = translationRequest.TargetLanguage,
-                 AudioOption = translationRequest.AudioOption, // Pass translation options
-                 SpeakerCount = translationRequest.SpeakerCount,
-                 SubtitlesEnabled = translationRequest.SubtitlesEnabled,
-                 JobType = "InitialTranslation" // Indicate this is an initial translation job
-                 // Add callback URL or other info for the function app to update status/result
-                 // CallbackUrl = Url.Action(nameof(UpdateVideoStatusCallback), "Videos", new { videoId = targetVideo.VideoId }, Request.Scheme) // Example callback
-             };
-
-            // Send the message to the Azure Function App
-             await this.client.PostTranslateAsync(messagePayload); // Assuming this sends the message
-
-            // Map the newly created targetVideo entity to a DTO for the response
-            var returnDto = this.Mapper.Map<VideoUploadDto>(targetVideo); // Reusing Upload DTO, or create a more suitable one
-
-            // Return CreatedAtRoute pointing to the GetVideoAsync endpoint for the *target* video
-            return CreatedAtRoute(
+            // Return Accepted to indicate the request has been accepted for processing
+            return AcceptedAtRoute(
                 nameof(GetVideoAsync),
-                new { userId = userId, videoId = targetVideo.VideoId.ToString() },
-                returnDto);
-
+                new { userId = userId, videoId = videoId },
+                new { status = video.Status.ToString() });
         }
 
 
@@ -317,19 +425,22 @@ namespace Curify.Studio.API.Controllers
         public async Task<IActionResult> UpdateVideoLinesAsync(
             [FromRoute] string userId,
             [FromRoute] string videoId,
-            [FromBody] IEnumerable<LineUpdateDto> lineUpdates) // Expect a collection of LineUpdateDto
+            [FromBody] IEnumerable<LineUpdateDto> lineUpdates)
         {
-            // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
             }
 
-            // Verify the video exists and belongs to the user
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
+            }
+
             var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
             if (video == null || video.UserId != userIdInt)
             {
@@ -341,22 +452,16 @@ namespace Curify.Studio.API.Controllers
                 return BadRequest("No line updates provided.");
             }
 
-            // Process each line update
             foreach (var update in lineUpdates)
             {
-                // Fetch the specific video line
                 var line = await this.RepositoryWrapper.Videos.GetVideoLineAsync(update.LineId);
 
-                // Verify the line exists and belongs to the current video
                 if (line == null || line.VideoId != videoIdInt)
                 {
-                    // Depending on your error handling, you might skip this update,
-                    // return a BadRequest for the whole request, or report individual errors.
-                    // Skipping for simplicity here. Log this or return an error response.
-                    continue;
+                     _logger.LogWarning($"Line ID {update.LineId} not found or does not belong to video {videoIdInt}. Skipping update.");
+                    return BadRequest($"Invalid line ID: {update.LineId}."); // Or skip and return partial success/error list
                 }
 
-                // Apply the update based on text_type
                 if (update.TextType.Equals("original", StringComparison.OrdinalIgnoreCase))
                 {
                     line.UserEditedOriginalText = update.TextContent;
@@ -367,99 +472,34 @@ namespace Curify.Studio.API.Controllers
                 }
                 else
                 {
-                    // Handle invalid text_type
-                    // Skip or add to a list of errors
-                    // Return a BadRequest if any update has an invalid type
-                    return BadRequest($"Invalid text_type '{update.TextType}' for line ID {update.LineId}. Must be 'original' or 'translated'.");
+                     _logger.LogWarning($"Invalid text_type '{update.TextType}' for line ID {update.LineId}.");
+                     return BadRequest($"Invalid text_type '{update.TextType}' for line ID {update.LineId}. Must be 'original' or 'translated'.");
                 }
 
-                // Update the UpdatedAt timestamp for the line if needed (optional)
                 line.UpdatedAt = DateTime.UtcNow;
-
-                // The repository's Update method for VideoLine might be needed if not tracked
-                // Or if your repository updates entities implicitly when SaveChanges is called on tracked entities.
-                // Assuming EF Core tracking handles updates after fetching 'line'.
-                // RepositoryWrapper.Videos.UpdateVideoLine(line); // If you added this method
             }
 
-            // Save all changes to the database
             await RepositoryWrapper.SaveAsync();
 
-            return NoContent(); // Indicate successful update with no content in the response body
-        }
-
-        [HttpPost("{videoId}/regenerate")]
-        public async Task<IActionResult> RegenerateVideoAsync(
-            [FromRoute] string userId, [FromRoute] string videoId)
-        {
-             // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
-
-            // Parse userId and videoId from string route parameters to int
-            if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
-            {
-                return BadRequest("Invalid user or video ID format.");
-            }
-
-            // Verify the video exists and belongs to the user
-            var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
-            if (video == null || video.UserId != userIdInt)
-            {
-                return NotFound("Video not found or does not belong to the user.");
-            }
-
-            // Check if the video is in a state that can be regenerated (e.g., Completed, or after editing)
-            // Avoid regenerating if it's already processing, uploading, etc.
-             if (video.Status == VideoStatus.Preprocessing ||
-                 video.Status == VideoStatus.Transcribing ||
-                 video.Status == VideoStatus.Translating ||
-                 video.Status == VideoStatus.Dubbing) // Allow regeneration from Completed or Failed
-             {
-                 return BadRequest("Video is currently processing. Cannot regenerate.");
-             }
-
-
-            // Update video status to indicate processing
-             video.Status = VideoStatus.Preprocessing; // Or a specific "Regenerating" status
-             video.UpdatedAt = DateTime.UtcNow;
-             RepositoryWrapper.Videos.Update(video); // Ensure the status change is tracked/updated
-             await RepositoryWrapper.SaveAsync(); // Save the status change immediately
-
-            // Create the message payload for the Azure Function App to trigger regeneration
-            var messagePayload = new VideoQueueMessage // Ensure this DTO is suitable or create a new one
-            {
-                SourceVideoId = videoIdInt, // Pass the video ID to the function app
-                // The function app will fetch the video and its potentially edited lines based on this ID.
-                JobType = "Regeneration" // Indicate this is a regeneration job
-                // You might also pass the user ID for logging or other purposes in the function app
-                // UserId = userIdInt,
-                // Include callback URL or other info for the function app to update status/result
-                // CallbackUrl = Url.Action(nameof(UpdateVideoStatusCallback), "Videos", new { videoId = videoIdInt }, Request.Scheme) // Example callback
-            };
-
-            // Send the message to the Azure Function App
-            await this.client.PostRegenerationAsync(messagePayload); // Assuming FastClient has this method
-
-            // Return Accepted to indicate the request has been accepted for processing
-            return AcceptedAtRoute( // Use AcceptedAtRoute for asynchronous processing initiation
-                nameof(GetVideoAsync),
-                new { userId = userId, videoId = videoId }, // Redirect to the video status check endpoint
-                new { status = video.Status.ToString() }); // Return the updated status in the response body
+            return NoContent();
         }
 
 
         [HttpDelete("{videoId}")]
         public async Task<IActionResult> DeleteVideo([FromRoute] string userId, [FromRoute] string videoId)
         {
-             // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
+            }
+
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
             }
 
             var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
@@ -469,33 +509,30 @@ namespace Curify.Studio.API.Controllers
                 return NotFound("Video not found or does not belong to the user.");
             }
 
-            // Soft delete: Mark as deleted instead of removing from DB
-            // Requires IsDeleted property on Video entity
-            // Add IsDeleted property to your Video entity if not already there
-            // if (!video.IsDeleted) // Prevent repeated deletion attempts
-            // {
-                 video.IsDeleted = true;
-                 video.UpdatedAt = DateTime.UtcNow;
-                 this.RepositoryWrapper.Videos.Update(video); // Ensure the update is tracked
-                 await RepositoryWrapper.SaveAsync();
-            // }
+            video.IsDeleted = true;
+            video.UpdatedAt = DateTime.UtcNow;
+            this.RepositoryWrapper.Videos.Update(video);
+            await RepositoryWrapper.SaveAsync();
 
-
-            return NoContent(); // Indicate successful deletion
+            return NoContent();
         }
 
         [HttpPut("{videoId}")]
         public async Task<ActionResult<VideoDto>> UpdateVideoAsync(
             [FromRoute] string userId, [FromRoute] string videoId, [FromBody] VideoUpdateDto videoDto)
         {
-             // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
+            }
+
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
             }
 
             var video = await RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
@@ -504,8 +541,6 @@ namespace Curify.Studio.API.Controllers
                 return NotFound("Video not found or does not belong to the user.");
             }
 
-            // Check if the user is allowed to update the video in its current state
-            // e.g., prevent updates while processing
              if (video.Status == VideoStatus.Preprocessing ||
                  video.Status == VideoStatus.Transcribing ||
                  video.Status == VideoStatus.Translating ||
@@ -514,29 +549,30 @@ namespace Curify.Studio.API.Controllers
                  return BadRequest("Cannot update video while it is processing.");
              }
 
+            this.Mapper.Map(videoDto, video);
 
-            // Map properties from the Update DTO to the fetched entity
-            // Ensure VideoUpdateDto only contains fields the user is allowed to update (e.g., VideoName, Description)
-            this.Mapper.Map(videoDto, video); // Ensure AutoMapper is configured for this mapping
-
-            video.UpdatedAt = DateTime.UtcNow; // Update the timestamp
-            RepositoryWrapper.Videos.Update(video); // Ensure the entity is marked for update if not tracked
+            video.UpdatedAt = DateTime.UtcNow;
+            RepositoryWrapper.Videos.Update(video);
             await RepositoryWrapper.SaveAsync();
 
-            return NoContent(); // Indicate successful update
+            return NoContent();
         }
 
         [HttpGet("{videoId}/download")]
         public async Task<IActionResult> DownloadVideoAsync([FromRoute] string userId, [FromRoute] string videoId)
         {
-             // Optional: Verify the authenticated user ID matches the userId in the route
-            // int authenticatedUserId = GetAuthenticatedUserId(); // Implement a helper to get user ID from token
-            // if (authenticatedUserId != userIdInt) { return Forbid(); } // 403 Forbidden
+             // Verify the authenticated user ID matches the userId in the route
+            int authenticatedUserId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
 
-            // Parse userId and videoId from string route parameters to int
+            // Parse userId and videoId
             if (!int.TryParse(userId, out int userIdInt) || !int.TryParse(videoId, out int videoIdInt))
             {
                 return BadRequest("Invalid user or video ID format.");
+            }
+
+             if (authenticatedUserId != userIdInt)
+            {
+                return Forbid(); // 403 Forbidden if user doesn't match route
             }
 
             var video = await this.RepositoryWrapper.Videos.GetVideoAsync(videoIdInt);
@@ -545,51 +581,66 @@ namespace Curify.Studio.API.Controllers
                 return NotFound("Video not found or does not belong to the user.");
             }
 
-            // Check if the video is in a state that can be downloaded (e.g., Completed)
              if (video.Status != VideoStatus.Completed)
              {
-                 // Depending on your flow, you might allow downloading the original if processing failed/pending
                  return BadRequest("Video processing is not yet completed for download.");
              }
 
-
-            // Use StoredFilename from the entity to get the blob
-            // Ensure the StoredFilename is the path to the *processed* video file for download
-            // If you store original and processed videos separately, this might need adjustment.
             BlobClient blob = this.blobContainerClient.GetBlobClient(video.StoredFilename);
             if (!await blob.ExistsAsync())
             {
-                // Check if the blob path exists before attempting to download
+                 _logger.LogError($"Blob not found for download: {video.StoredFilename}");
                  return NotFound("Video file not found in storage.");
             }
 
-            // Download the blob content
             var file = await blob.DownloadStreamingAsync();
 
-            // Determine the content type dynamically based on the file extension if possible,
-            // or store content type in the Video entity. Using octet-stream as a default is okay.
-            string contentType = "application/octet-stream";
-            // Example: if (video.StoredFilename.EndsWith(".mp4")) contentType = "video/mp4";
-
-            // Return the file stream
-            // Use a suitable filename for the downloaded file, potentially including target language
+            string contentType = "application/octet-stream"; // Determine content type properly
             string downloadFileName = $"{Path.GetFileNameWithoutExtension(video.OriginalFilename)}_{video.TargetLanguage}{Path.GetExtension(video.OriginalFilename)}";
 
             return File(file.Value.Content, contentType, downloadFileName);
         }
 
-        // --- Optional: Endpoint for Azure Function App to update video status ---
-        // This would be called by your Azure Function App
-        // [HttpPost("{videoId}/status")] // Choose a suitable route
-        // [AllowAnonymous] // Might not require authentication depending on your security model
-        // public async Task<IActionResult> UpdateVideoStatusCallback([FromRoute] int videoId, [FromBody] VideoStatusUpdateDto statusUpdate)
-        // {
-        //     // Find the video by ID
-        //     // Update its status and other relevant fields based on the statusUpdate DTO
-        //     // Save changes to the database
-        //     // Return a success response (e.g., Ok)
-        //     return StatusCode(501, "Video status update callback endpoint needs implementation.");
-        // }
+
+        // --- Helper method for pagination URI creation ---
+         enum ResourceUriType { PreviousPage, NextPage, Current };
+
+        private string? CreateVideosResourceUri(VideoResourceParameters parameters, ResourceUriType type)
+        {
+            return type switch
+            {
+                ResourceUriType.PreviousPage => Url.Link(nameof(GetVideosAsync), new
+                {
+                    userId = RouteData.Values["userId"],
+                    pageNumber = parameters.PageNumber - 1,
+                    pageSize = parameters.PageSize
+                }),
+                ResourceUriType.NextPage => Url.Link(nameof(GetVideosAsync), new
+                {
+                    userId = RouteData.Values["userId"],
+                    pageNumber = parameters.PageNumber + 1,
+                    pageSize = parameters.PageSize
+                }),
+                _ => Url.Link(nameof(GetVideosAsync), new
+                {
+                    userId = RouteData.Values["userId"],
+                    pageNumber = parameters.PageNumber,
+                    pageSize = parameters.PageSize
+                }),
+            };
+        }
+
+         // Helper to get authenticated user ID (Requires JWT middleware setup)
+         //private int GetAuthenticatedUserId()
+         //{
+         //    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+         //    if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+         //    {
+         //        return userId;
+         //    }
+         //    // Handle case where user ID claim is missing or invalid
+         //    throw new UnauthorizedAccessException("User ID claim not found or invalid.");
+         //}
 
     }
 }

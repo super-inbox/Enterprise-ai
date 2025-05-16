@@ -10,6 +10,7 @@ using Microsoft.Extensions.Azure;
 using Newtonsoft.Json.Serialization;
 using Polly.Extensions.Http;
 using Polly;
+using Stripe; // Needed for StripeConfiguration
 using Microsoft.AspNetCore.Authentication.JwtBearer; // Needed for JWT
 using Microsoft.IdentityModel.Tokens; // Needed for TokenValidationParameters and SymmetricSecurityKey
 using System.Text; // Needed for Encoding.ASCII.GetBytes
@@ -63,12 +64,23 @@ builder.Services.AddSingleton(provider =>
    };
 });
 
-builder.Services.AddHttpClient<FastClient>(client =>
+// Keep this registration for the Dictionary of QueueClients:
+builder.Services.AddSingleton(provider =>
 {
-    client.Timeout = TimeSpan.FromSeconds(30);
-    // Configure Base Address if FastClient calls an HTTP trigger Azure Function
-    // client.BaseAddress = new Uri(builder.Configuration["FastClient:BaseUrl"]!);
-}).AddPolicyHandler(GetRetryPolicy());
+   var connectionString = builder.Configuration["AzureStorage:StorageConnection"]!;
+   return new Dictionary<string, QueueClient>
+   {
+       { "TranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:TranslateQueueName"]) },
+       { "UpdateTranslateQueue", new QueueClient(connectionString, builder.Configuration["AzureStorage:UpdateTranslateQueueName"]) },
+   };
+});
+
+// builder.Services.AddHttpClient<FastClient>(client =>
+// {
+//     client.Timeout = TimeSpan.FromSeconds(30);
+//     // Configure Base Address if FastClient calls an HTTP trigger Azure Function
+//     // client.BaseAddress = new Uri(builder.Configuration["FastClient:BaseUrl"]!);
+// }).AddPolicyHandler(GetRetryPolicy());
 
 builder.Services.AddSingleton(provider =>
 {
@@ -126,9 +138,8 @@ builder.Services.AddAuthorization(); // Add this after AddAuthentication
 builder.Services.AddScoped<ITokenService, JwtTokenService>(); // Register your token service
 
 // --- Register other services needed by controllers/services ---
-// Register your Password Hasher (e.g., using ASP.NET Core Identity's BCrypt or similar)
-// builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>(); // Example if using Identity
-
+// Register the Password Hasher
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 // Register other services like CreditService, PaymentService, etc. as needed
 // builder.Services.AddScoped<ICreditService, CreditService>();
 

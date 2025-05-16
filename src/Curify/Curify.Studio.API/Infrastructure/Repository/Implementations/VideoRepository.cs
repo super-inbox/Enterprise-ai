@@ -40,28 +40,34 @@ namespace Curify.Studio.API.Infrastructure.Repository.Implementations
         }
 
         /// <summary>
-        /// Gets all videos for a specific user with pagination.
+        /// Retrieves a paginated and sorted list of videos for a specific user.
+        /// Does not include filtering/searching for now.
         /// </summary>
-        /// <param name="userId">The ID of the user.</param>
-        /// <param name="parameters">Pagination and filtering parameters.</param>
-        /// <returns>A paginated list of Video entities.</returns>
+        /// <param name="userId">The ID of the user whose videos to retrieve.</param>
+        /// <param name="parameters">Pagination parameters (PageNumber, PageSize).</param>
+        /// <returns>An enumerable collection of videos.</returns>
         public async Task<IEnumerable<Video>> GetAllAsync(int userId, VideoResourceParameters parameters)
         {
-             // Apply filtering based on parameters if needed
-             var collection = FindByCondition(v => v.UserId.Equals(userId) && !v.IsDeleted); // Example filter: by user and not deleted
+            // Start with a queryable collection of non-deleted videos for the specific user
+            var collection = RepositoryContext.Videos
+                .Where(v => v.UserId == userId && !v.IsDeleted);
 
-             // Apply sorting based on parameters if needed
-             // Example: collection = parameters.OrderBy switch { ... }
+            // Apply simple sorting based on timestamp (e.g., UploadTimestamp)
+            // Order by descending to get the most recent videos first.
+            // If you prefer oldest first, change to OrderBy.
+            collection = collection.OrderByDescending(v => v.UploadTimestamp);
 
-             // Apply pagination
-             return await collection
-                 .Skip(parameters.PageSize * (parameters.PageNumber - 1))
-                 .Take(parameters.PageSize)
-                 .ToListAsync();
+            // Apply pagination
+            // Calculate how many records to skip
+            var skipAmount = (parameters.PageNumber - 1) * parameters.PageSize;
 
-            // Note: For returning pagination metadata (TotalCount, HasNext, etc.),
-            // you might need a custom PagedList class or return type
-            // and calculate total count separately before applying Skip/Take.
+            // Execute the query to get the paged results
+            var pagedCollection = await collection
+                .Skip(skipAmount)
+                .Take(parameters.PageSize)
+                .ToListAsync(); // Materialize the query
+
+            return pagedCollection;
         }
 
         /// <summary>
