@@ -8,6 +8,22 @@ from ..utils.callback_utils import send_callback_status
 
 logger = logging.getLogger(__name__)
 
+# def main(msg: func.QueueMessage): # Use 'msg' as per your function.json
+#     logger.info('Python queue trigger function processed a message.')
+
+#     try:
+#         # Attempt to decode the message, but keep it simple
+#         message_body = msg.get_body().decode('utf-8')
+#         logger.info(f"Received message: {message_body}")
+#         # You can add a simple JSON parse here if you expect JSON:
+#         # message_data = json.loads(message_body)
+#         # logger.info(f"Parsed message data: {message_data}")
+#     except Exception as e:
+#         logger.error(f"Error decoding or processing message: {e}", exc_info=True)
+
+#     logger.info('Function finished processing a message.')
+#     # Do NOT return anything from a queue trigger main function
+
 def main(msg: func.QueueMessage) -> None:
     """
     Azure Function entry point for triggering a full video translation pipeline.

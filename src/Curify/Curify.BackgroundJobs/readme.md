@@ -238,7 +238,16 @@ Grant your Function App's identity access to the storage account:
 
 ```bash
 az login
-func azure functionapp publish <YourFunctionAppName>
+func azure functionapp publish <YOUR_FUNCTION_APP_NAME> --python --build local
+```
+#### Option C: Deploy via Azure CLI using Docker
+Ensure Docker Desktop (or Docker Engine) is installed and running on your local machine.
+
+
+```bash
+az login
+func azure functionapp publish <YOUR_FUNCTION_APP_NAME> --build-native-deps --python --publish-local-settings
+
 ```
 
 ---

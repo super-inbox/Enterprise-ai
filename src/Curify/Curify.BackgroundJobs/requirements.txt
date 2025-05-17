@@ -5,7 +5,7 @@ setuptools>=42
 # Core AI/ML dependencies
 numpy==1.26.4
 torch==2.2.2  # Or the version best suited for your GPU/CPU (e.g., 'torch==2.6.0+cpu' if no GPU)
-transformers==4.49.0
+transformers==4.46.2
 openai
 pillow
 cvxpy
@@ -14,7 +14,7 @@ whisperx==3.3.1
 
 # Coqui TTS
 coqpit-config
-coqui-tts==0.26.0
+coqui-tts==0.25.3
 
 # Audio/Video processing
 moviepy==1.0.3
