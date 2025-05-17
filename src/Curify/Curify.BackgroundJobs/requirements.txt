@@ -4,12 +4,13 @@ setuptools>=42
 
 # Core AI/ML dependencies
 numpy==1.26.4
-torch==2.6.0  # Or the version best suited for your GPU/CPU (e.g., 'torch==2.6.0+cpu' if no GPU)
+torch==2.2.2  # Or the version best suited for your GPU/CPU (e.g., 'torch==2.6.0+cpu' if no GPU)
 transformers==4.49.0
 openai
 pillow
 cvxpy
 demucs==4.0.1
+whisperx==3.3.1
 
 # Coqui TTS
 coqpit-config
@@ -25,3 +26,8 @@ pyannote.audio # Uncommented
 # Optional, but often beneficial for audio pipelines
 torchaudio # Uncommented
 soundfile # Uncommented
+
+azure-storage-blob  # Add this line if you use Azure Blob Storage
+azure-storage-queue
+azure-functions
+huggingface_hub[hf_xet]

@@ -13,10 +13,27 @@ Curify.BackgroundJobs/
 ├── TranslateQueueFunc/
 │   ├── __init__.py
 │   └── function.json
+├── UpdateTranslationQueueFunc/
+│   ├── __init__.py
+│   └── function.json
+├── orchestrators/
+│   ├── __init__.py
+│   ├── video_translation_orchestrator.py
+│   └── update_translation_orchestrator.py
+├── utils/
+│   ├── __init__.py
+│   ├── blob_utils.py
+│   ├── callback_utils.py
+│   ├── core_ai_utils.py
+│   ├── db_utils.py
+│   └── temp_utils.py
 ├── .vscode/
 │   └── settings.json (optional)
 ├── .funcignore
-└── local.settings.json (for dev)
+├── local.settings.json (for dev)
+├── config.json
+├── NotoSansSC-Regular.ttf
+└── function_app.py
 ```
 
 ---
@@ -31,144 +48,208 @@ Before you begin, make sure the following are installed:
 - [Visual Studio Code](https://code.visualstudio.com/) with:
   - Azure Functions extension
   - Python extension
+- [FFmpeg](https://ffmpeg.org/download.html)
+- [Demucs](https://github.com/facebookresearch/demucs) CLI tool (`pip install demucs`)
 
 ---
 
-## 🧪 Local Setup
+## 🧪 Local Setup & Testing
 
-### 1. Clone the repository
+### Step 1: Install System Prerequisites
 
 ```bash
-git clone https://github.com/<your-org>/Curify.BackgroundJobs.git
+# Azure Functions Core Tools (choose one):
+npm install -g azure-functions-core-tools@4 --unsafe-perm true
+# OR (macOS):
+brew tap azure/functions && brew install azure-functions-core-tools@4
+
+# FFmpeg (macOS):
+brew install ffmpeg
+
+# Demucs CLI:
+pip install demucs
+```
+
+### Step 2: Prepare Your Python Environment
+
+```bash
 cd Curify.BackgroundJobs
-```
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv venv
-source venv/bin/activate # or .\venv\Scripts\activate on Windows
-```
-
-### 3. Install Python dependencies
-
-```bash
+python3.10 -m venv .venv
+source .venv/bin/activate  # or .venv\Scripts\activate on Windows
 pip install -r requirements.txt
 ```
 
-Make sure `azure-functions` is included in your `requirements.txt`.
+### Step 3: Configure Local Environment
 
----
+Ensure the following files exist in the root:
+- `local.settings.json` with valid `AzureWebJobsStorage`, `OPENAI_API_KEY`, and `HF_API_KEY`.
+- `config.json` with function-specific configuration.
+- `NotoSansSC-Regular.ttf`
+- `test/sample_video.mp4` for local test.
 
-### 4. Configure local environment variables
 
-Create a file named `local.settings.json` in the root:
+### Step 4: Run the Function Locally
+
+```bash
+func host start
+```
+Your `translateQueueFunc` will now be listening for messages.
+# 📨 Step 5: Trigger the Function with Test Data via a Message Queue
+
+Since your `translateQueueFunc` is a queue-triggered function, you **do not** call it with `curl`. Instead, you **add a message to the Azure Storage Queue** it's configured to monitor.
+
+
+## Option 1: Using an Azure Storage Account (Cloud-based Queue)
+
+This adds a message to a **cloud-based Azure Storage queue**. Your local function app should already be configured to connect to this queue using the `AzureWebJobsStorage` value in `local.settings.json`.
+
+### 1. Prepare the Message Content
+
+This is the payload your function expects:
+
+```json
+{
+  "video_path": "/absolute/path/to/sample_video.mp4",
+  "target_language": "zh",
+  "process_mode": 3,
+  "subtitles_enabled": true
+}
+```
+
+### 2. Send the Message via Azure CLI
+
+Replace `<YOUR_QUEUE_NAME>` and `<YOUR_STORAGE_CONNECTION_STRING>` accordingly:
+
+```bash
+az storage message put   --queue-name <YOUR_QUEUE_NAME>   --content '{"video_path": "/absolute/path/to/sample_video.mp4", "target_language": "zh", "process_mode": 3, "subtitles_enabled": true}'   --connection-string "<YOUR_STORAGE_CONNECTION_STRING>"
+```
+
+Once submitted, your `func host start` terminal should log the trigger activity.
+
+## Option 2: Using Azurite (Local Storage Emulator)
+
+Azurite lets you simulate Azure Storage queues **locally**, perfect for offline or cost-free testing.
+
+### 1. Install and Run Azurite
+
+Install with npm:
+
+```bash
+npm install -g azurite
+```
+
+Start Azurite (in another terminal):
+
+```bash
+# Windows
+azurite --queue --location C:\azurite
+
+# macOS/Linux
+azurite --queue --location /tmp/azurite
+```
+
+Azurite will expose queue endpoints on `http://127.0.0.1:10001`.
+
+### 2. Configure Azure Function to Use Azurite
+
+In `local.settings.json`, set:
 
 ```json
 {
   "IsEncrypted": false,
   "Values": {
-    "AzureWebJobsStorage": "<your_connection_string>",
-    "FUNCTIONS_WORKER_RUNTIME": "python"
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY"
   }
 }
 ```
 
-- Replace `<your_connection_string>` with the value from the **Storage Account** associated with your Azure Function App.
-- ⚠️ **Do not commit this file to source control**. Instead, use environment variables or Azure Key Vault in production.
+### 3. Prepare the Message Content
+
+Same structure as before:
+
+```json
+{
+  "video_path": "/absolute/path/to/sample_video.mp4",
+  "target_language": "zh",
+  "process_mode": 3,
+  "subtitles_enabled": true
+}
+```
+
+### 4. Send the Message to Azurite Queue
+
+```bash
+az storage message put   --queue-name <YOUR_QUEUE_NAME_FROM_FUNCTION_JSON>   --content '{"video_path": "/absolute/path/to/sample_video.mp4", "target_language": "zh", "process_mode": 3, "subtitles_enabled": true}'   --connection-string "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOVAyApiAb0D9eT/2/4/Umt/jchGSx/rtqhlzfgELc/Rb+C/Qta8N/o0/EtNfu13CMufXn/4AOA==;QueueEndpoint=http://127.0.0.1:10001/devstoreaccount1;"
+```
+
+✅ Once submitted, your local function host will pick it up and trigger the function.
 
 ---
 
-### 5. Configure Function App in Azure
+## ☁️ Azure Configuration & Deployment
 
-Before deploying, ensure your Azure Function App is properly configured:
+### ✅ 1. Enable Managed Identity
 
-#### a. ✅ Managed Identity: Enable System-assigned Managed Identity
+Enable **System-assigned managed identity** for your Function App:
 
-- In the Azure Portal, go to your **Function App**.
-- Navigate to **Identity** (under "Settings").
-- Set **Status** to **On** for **System assigned managed identity**.
+- Go to **Azure Portal** → **Function App** → **Identity**
+- Under **System assigned**, toggle **Status** to **On**, then **Save**
 
-#### b. 📦 Storage Queues: Ensure Required Queues Exist
 
-Make sure the following queues exist in your `videotranslatelatest` storage account:
+### 📦 2. Prepare Storage Queues
+
+Ensure these queues exist in your `videotranslatelatest` storage account:
 
 - `translatequeue`
-- *(Any other queues your function app uses)*
+- `updatetranslatequeue`
 
-If these queues don't exist, create them using either:
-
-- The **Azure Portal** (Storage Account → Queues)
-- Or the **Azure CLI**:
+To create them via CLI:
 
 ```bash
-az storage queue create --name translatequeue --account-name <your-storage-account-name>
+az storage queue create --name translatequeue --account-name <your-storage-account>
+az storage queue create --name updatetranslatequeue --account-name <your-storage-account>
 ```
 
-#### c. 🔐 Grant Function App Access to Storage Account
 
-Give your Function App's managed identity permission to access the storage account:
+### 🔐 3. Grant Storage Permissions
 
-- In the Azure Portal, go to your **`videotranslatelatest`** storage account.
-- Navigate to **Access control (IAM)**.
-- Click **Add > Add role assignment**.
-- Assign the following role(s) to your Function App's **managed identity**:
+Grant your Function App's identity access to the storage account:
+
+- Go to **Storage Account** → **Access control (IAM)**
+- Click **Add > Add role assignment**
+- Assign the following roles to your Function App’s **managed identity**:
   - **Storage Queue Data Contributor**
-  - *(Optional)* **Storage Blob Data Contributor** – if your app interacts with blobs.
+  - *(Optional)* **Storage Blob Data Contributor**
 
----
 
-### 6. Start Function App Locally
+### 🚀 4. Deploy the Function App
 
-```bash
-export DB_USER_NAME=<your_DB_username>
-export DB_PASSWORD=<your_DB_pwd>
-func start
-```
+#### Option A: Deploy with VS Code
 
-You should see output like:
+1. Open your project in **Visual Studio Code**
+2. Click the **Azure icon** in the sidebar
+3. Locate your Function App under **Functions**
+4. Right-click the app and select **Deploy to Function App**
+5. Confirm when prompted
 
-```
-Functions:
-
-    TranslateQueueFunc: queueTrigger -> translatequeue
-```
-
-To test locally, add a message to the `translatequeue` using Storage Explorer or Azure CLI.
-
----
-
-## 🚀 Deploy to Azure
-
-### 1. Login to Azure
+#### Option B: Deploy via Azure CLI
 
 ```bash
 az login
-```
-
-### 2. Deploy using VS Code
-
-- Open the project in VS Code.
-- Click on the **Azure logo** in the sidebar.
-- Find your Function App under **Functions** > Right-click > **Deploy to Function App**.
-- Choose your app and confirm when prompted.
-
-### OR use Azure CLI:
-
-```bash
 func azure functionapp publish <YourFunctionAppName>
 ```
 
 ---
 
-## ✅ Tips
+## ✅ Best Practices
 
-- Use `.funcignore` to skip deploying virtual environments or build artifacts.
-- Use managed identity and avoid hardcoded secrets.
-- For large dependencies like Whisper/ffmpeg, consider containerization or build locally into `.python_packages`.
+- Keep `local.settings.json` and secrets out of Git.
+- Consider using Azure Key Vault for sensitive keys in production.
+- Use `.funcignore` to exclude unnecessary files.
 
 ---
-
 ## 🧹 Cleaning Up
 
 To reset your environment:
