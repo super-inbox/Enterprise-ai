@@ -10,6 +10,8 @@ import Script from "next/script";
 
 import { AuthProvider } from "./authProvider";
 import "../globals.css";
+import Header from "./_layout_components/Header";
+import Footer from "./_layout_components/Footer";
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -48,8 +50,10 @@ export default async function LocaleLayout(props: Props) {
         />
         <AuthProvider>
           <NextIntlClientProvider>
+            <Header />
             {children}
             <Toaster />
+            <Footer />
           </NextIntlClientProvider>
         </AuthProvider>
       </body>

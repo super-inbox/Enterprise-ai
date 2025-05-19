@@ -1,16 +1,32 @@
+// "use client";
+
+import Image from "next/image";
+
 interface Props {
   name: string;
-  size: number | string;
-  fill?: string;
+  sizeLevel?: 3 | 6 | 15;
+  className?: string;
 }
 
 export default function Icon(props: Props) {
-  const { name, size, fill } = props;
-  const xlinkHref = `#icon-${name}`;
+  const { name, sizeLevel = 3, className } = props;
+
+  const sizeMap = {
+    3: "w-3 h-3",
+    6: "w-6 h-6",
+    15: "w-15 h-15",
+  };
+
+  const size = sizeMap[sizeLevel];
 
   return (
-    <svg aria-hidden="true" width={size} height={size} fill={fill}>
-      <use xlinkHref={xlinkHref} />
-    </svg>
+    <div className={`relative ${size} ${className}`}>
+      <Image
+        src={`/icons/${name}.svg`}
+        alt={name}
+        fill
+        className="object-contain"
+      />
+    </div>
   );
 }

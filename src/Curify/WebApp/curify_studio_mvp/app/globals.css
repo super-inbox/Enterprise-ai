@@ -3,6 +3,21 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* c: color */
+  --c1: #08172D;
+  --c2: #333333;
+  --c3: #666666;
+  --c4: #CCCCCC;
+
+  /* p: primary */
+  --p-blue: #004FFF;
+  --p-blue-rgb: 0,79,255;
+  --p-blue-hover: #307EFC;
+  --p-purple: #5700FF;
+  --p-purple-rgb: 87,0,255;
+  --p-red: #FF0068;
+  --p-green: #00D0C8;
 }
 
 @theme inline {
@@ -23,10 +38,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--c3)
 }
 
-*,
-::before,
-::after {
-  border-color: #e5e7eb;
-}
+

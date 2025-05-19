@@ -1,25 +1,23 @@
-import Link from "next/link";
-import LanguageSwitcher from "./_layout_components/LanguageSwitcher";
+import Buttons from "./_componentForPage/Buttons";
+import Videos from "./_componentForPage/videos/Videos";
+import BgParticle from "./_componentForPage/BgParticle";
 
 export default async function Home() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
-      <h1 className="text-4xl font-bold mb-4">Welcome to Curify Studio</h1>
-      <p className="text-lg mb-8">
-        Localize your videos with AI-powered dubbing and subtitles
+    <div className="flex flex-col items-center mt-48 mb-18 mx-auto px-15 max-w-[1280px]">
+      <BgParticle />
+      <h1 className="text-8xl font-bold text-center text-[var(--c1)] mb-10">
+        High-Quality
+        <br />
+        AI Video Generation
+        <br />
+        Editing & Localization
+      </h1>
+      <p className="text-4xl mb-16">
+        AI-powered video generation, editing and localization
       </p>
-      <div className="flex gap-4">
-        <Link href="/contact" className="px-4 py-2 bg-blue-500 text-white rounded-lg cursor-pointer">
-          Book a Demo
-        </Link>
-        <Link href="/login" className="px-4 py-2 bg-green-500 text-white rounded-lg cursor-pointer">
-          Try it Free
-        </Link>
-        <Link href="/login" className="px-4 py-2 bg-gray-500 text-white rounded-lg cursor-pointer">
-          Login
-        </Link>
-        <LanguageSwitcher />
-      </div>
+      <Buttons />
+      <Videos />
     </div>
   );
 }
