@@ -18,17 +18,17 @@ export default function BtnSp(props: Props) {
         transition-all duration-500
         font-bold text-white text-base px-9 py-4 rounded-full 
 
-        bg-[linear-gradient(180deg,_#004FFF,_#5700FF)]
+        bg-[linear-gradient(180deg,_#5700FF,_#004FFF)]
         bg-[length:200%_200%]
-        hover:bg-[position:0%_0%]
 
         ${
           active
-            ? `bg-[position:0%_0%]
-                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.5),_inset_0_0_1px_0_rgba(255,255,255,0.5)]`
-            : `bg-[position:100%_100%]
-                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25),_inset_0_0_1px_0_rgba(255,255,255,0.25)]
-                hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.5),_inset_0_0_1px_0_rgba(255,255,255,0.5)]
+            ? `bg-[position:100%_100%]
+                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),_inset_0_0_1px_0_rgba(255,255,255,0.6)]`
+            : `bg-[position:0%_0%]
+                hover:bg-[position:50%_50%]
+                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),_inset_0_0_1px_0_rgba(255,255,255,0.1)]
+                hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),_inset_0_0_1px_0_rgba(255,255,255,0.35)]
           `
         }
         ${className}

@@ -74,7 +74,7 @@ export default function Video(props: Props) {
       >
         <Icon
           name={`logo_${whoPlaying === side ? "pause" : "play"}`}
-          sizeLevel={15}
+          size={15}
           className="opacity-80"
         />
       </div>

@@ -48,13 +48,13 @@ export default function Drawer(props: Props) {
     <div
       className={`
         flex items-center justify-end
-        fixed z-10 top-0 left-0 w-full h-full
+        fixed z-11 top-0 left-0 w-full h-full
         ${open ? "pointer-events-auto" : "pointer-events-none"}
       `}
     >
       <div
         className={`
-          bg-white transition-all duration-500 rounded-4xl
+          bg-white transition-all duration-500 rounded-4xl flex flex-col items-center
           ${p} ${position} ${shadow}
         `}
       >

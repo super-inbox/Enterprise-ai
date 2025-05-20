@@ -1,7 +1,7 @@
 "use client";
 
 interface Props {
-  type?: "normal" | "google";
+  type?: "normal" | "white";
   onClick: () => void;
   children: React.ReactNode;
 }
@@ -10,7 +10,7 @@ export default function BtnP(props: Props) {
   const { type = "normal", onClick, children } = props;
 
   let colors = "text-white bg-[var(--p-blue)] hover:bg-[var(--p-blue-hover)]";
-  if (type === "google") {
+  if (type === "white") {
     colors =
       "text-[var(--c1)] bg-white border border-[var(--p-purple)] hover:text-[var(--p-blue)]";
   }

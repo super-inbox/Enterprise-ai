@@ -10,11 +10,13 @@
   --c2: #333333;
   --c3: #666666;
   --c4: #CCCCCC;
+  --c4-rgb: 204,204,204;
 
   /* p: primary */
   --p-blue: #004FFF;
   --p-blue-rgb: 0,79,255;
   --p-blue-hover: #307EFC;
+  --p-blue-hover-rgb: 48,126,252;
   --p-purple: #5700FF;
   --p-purple-rgb: 87,0,255;
   --p-red: #FF0068;

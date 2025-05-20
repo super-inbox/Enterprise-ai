@@ -12,8 +12,8 @@ export default function Buttons() {
     <div className="flex">
       <BtnP onClick={() => setOpen("signin")}>Try Free</BtnP>
       <div className="w-9" />
-      <BtnP type="google" onClick={() => {}}>
-        <Icon name="google" sizeLevel={6} />
+      <BtnP type="white" onClick={() => {}}>
+        <Icon name="google" size={6} />
         <span className="ml-2.5">Sign in with Google</span>
       </BtnP>
     </div>

@@ -1,9 +1,9 @@
 "use client";
 
 import Buttons from "./_componentForPage/Buttons";
-import Videos from "./_componentForPage/videos/Videos";
+import Videos from "./_componentForPage/videos/component";
 import BgParticle from "./_componentForPage/BgParticle";
-import SignDrawer from "./_componentForPage/SignDrawer";
+import SignDrawer from "./_componentForPage/drawer/sign/component";
 
 export default function Home() {
   return (
