@@ -43,9 +43,9 @@ export default function Video(props: Props) {
         ${
           isLeft
             ? `shadow-[0_0.625rem_1.25rem_rgba(var(--p-purple-rgb),0.5)] 
-                hover:shadow-[0_1.25rem_2.5rem_rgba(var(--p-purple-rgb),0.8)]`
+         hover:shadow-[0_0.625rem_1.25rem_rgba(var(--p-purple-rgb),0.8)]`
             : `shadow-[0_0.625rem_1.25rem_rgba(var(--p-blue-rgb),0.5)]
-                hover:shadow-[0_1.25rem_2.5rem_rgba(var(--p-blue-rgb),0.8)]`
+         hover:shadow-[0_0.625rem_1.25rem_rgba(var(--p-blue-rgb),0.8)]`
         }
       `}
     >

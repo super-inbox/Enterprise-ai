@@ -10,12 +10,8 @@ if (process.env.NODE_ENV === "development") {
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 
-import NextAuth, {
-  type Account,
-  type User,
-  type SessionStrategy,
-  type Session,
-} from "next-auth";
+import type { Account, User, SessionStrategy, Session } from "next-auth";
+import NextAuth from "next-auth";
 import type { AdapterUser } from "next-auth/adapters";
 import type { JWT } from "next-auth/jwt";
 
