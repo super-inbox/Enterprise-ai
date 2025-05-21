@@ -15,7 +15,7 @@ type Particle = {
   offsetY: number;
   arc: number;
   startTime: number;
-  colour: string;
+  color: string;
 };
 
 export default function ParticleCanvas() {
@@ -49,7 +49,7 @@ export default function ParticleCanvas() {
   );
 
   const createParticle = useCallback((): Particle => {
-    const colour = {
+    const color = {
       r: randomNormal({ mean: 0, dev: 60 }),
       g: randomNormal({ mean: 64, dev: 0 }),
       b: 248,
@@ -67,7 +67,7 @@ export default function ParticleCanvas() {
       offsetY: randomNormal({ mean: 0, dev: 10 }),
       arc: Math.PI * 2,
       startTime: performance.now() - Math.random() * SPEED,
-      colour: `rgba(${colour.r},${colour.g},${colour.b},${colour.a})`,
+      color: `rgba(${color.r},${color.g},${color.b},${color.a})`,
     };
   }, [randomNormal]);
 
@@ -111,7 +111,7 @@ export default function ParticleCanvas() {
     canvas: HTMLCanvasElement
   ) => {
     const vh = canvas.height / 100;
-    ctx.fillStyle = particle.colour;
+    ctx.fillStyle = particle.color;
     ctx.beginPath();
     ctx.ellipse(
       particle.x * canvas.width,

@@ -4,10 +4,11 @@ import Image from "next/image";
 import BtnN from "../_components/button/ButtonNormal";
 import Link from "next/link";
 import { useAtom } from "jotai";
-import { drawerAtom } from "@/app/atoms/drawer";
+import { drawerAtom, headerAtom } from "@/app/atoms/atoms";
 
 export default function Header() {
-  const [state, setState] = useAtom(drawerAtom);
+  const [drawerState, setDrawerState] = useAtom(drawerAtom);
+  const [headerState, setHeaderState] = useAtom(headerAtom);
 
   return (
     <header className="flex px-8 py-3 fixed z-10 top-0 w-full bg-transparent">
@@ -26,14 +27,14 @@ export default function Header() {
         <div>
           <BtnN
             whiteConfig={["no-bg", "no-border", "no-hover"]}
-            onClick={() => setState("signin")}
+            onClick={() => setDrawerState("signin")}
           >
             Sign in
           </BtnN>
-          <BtnN onClick={() => setState("signup")}>Sign Up for Free</BtnN>
+          <BtnN onClick={() => setDrawerState("signup")}>Sign Up for Free</BtnN>
           <BtnN
             whiteConfig={["no-bg", "no-border", "no-hover"]}
-            onClick={() => setState("email")}
+            onClick={() => setDrawerState("emailout")}
           >
             Customization
           </BtnN>

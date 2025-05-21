@@ -1,9 +1,10 @@
 "use client";
 
 import Buttons from "./_componentForPage/Buttons";
-import Videos from "./_componentForPage/videos/component";
+import Videos from "./_componentForPage/videos/Videos";
 import BgParticle from "./_componentForPage/BgParticle";
-import SignDrawer from "./_componentForPage/drawer/sign/component";
+import SignDrawer from "./_componentForPage/drawer/SignDrawer";
+import EmailDrawer from "./_componentForPage/drawer/EmailDrawer";
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
         <Videos />
       </div>
       <SignDrawer />
+      <EmailDrawer />
     </>
   );
 }

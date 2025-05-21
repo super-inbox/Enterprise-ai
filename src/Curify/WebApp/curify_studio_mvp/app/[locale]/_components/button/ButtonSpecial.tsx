@@ -23,13 +23,17 @@ export default function BtnSp(props: Props) {
 
         ${
           active
-            ? `bg-[position:100%_100%]
-                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),_inset_0_0_1px_0_rgba(255,255,255,0.6)]`
-            : `bg-[position:0%_0%]
+            ? `
+                bg-[position:100%_100%]
+                shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),_inset_0_0_1px_0_rgba(255,255,255,0.6)]
+                hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),_inset_0_0_1px_0_rgba(255,255,255,0.6),_0_0_10px_rgba(var(--p-blue-rgb),0.8)]
+              `
+            : `
+                bg-[position:0%_0%]
                 hover:bg-[position:50%_50%]
                 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),_inset_0_0_1px_0_rgba(255,255,255,0.1)]
                 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),_inset_0_0_1px_0_rgba(255,255,255,0.35)]
-          `
+              `
         }
         ${className}
       `}

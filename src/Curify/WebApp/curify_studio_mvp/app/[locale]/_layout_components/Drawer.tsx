@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAtom } from "jotai";
-import { drawerAtom } from "@/app/atoms/drawer";
+import { drawerAtom } from "@/app/atoms/atoms";
 
 interface Props {
   size?: "large" | "small";

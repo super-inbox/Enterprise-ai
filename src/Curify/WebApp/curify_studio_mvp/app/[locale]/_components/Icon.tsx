@@ -21,7 +21,7 @@ export default function Icon(props: Props) {
   const sizeLevel = sizeMap[size];
 
   return (
-    <div className={`relative ${sizeLevel} ${className}`}>
+    <div className={`relative ${sizeLevel}${className ? ` ${className}` : ""}`}>
       <Image
         src={`/icons/${name}.svg`}
         alt={name}
