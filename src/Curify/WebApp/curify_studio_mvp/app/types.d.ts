@@ -1,3 +1,9 @@
+declare interface Response {
+  message: string; 
+  code: number;
+  data: { [key: string]: any };
+}
+
 declare namespace User {
   interface Info {
     id: string;
