@@ -1,37 +1,67 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useAtom } from "jotai";
+import { modalAtom } from "@/app/atoms/atoms";
+import { useMemo } from "react";
+import Icon from "./Icon";
 
 interface Props {
-  isOpen: boolean;
-  onClose: () => void;
-  children: ReactNode;
+  title: string;
+  open: boolean;
+  children: React.ReactNode;
 }
 
 export default function Modal(Props: Props) {
-  const { isOpen, onClose, children } = Props;
+  const { title, open, children } = Props;
+
+  const [state, setState] = useAtom(modalAtom);
+
+  const shadow = useMemo(() => {
+    if (open) return "shadow-[0_0_1.25rem_rgba(var(--p-purple-rgb),0.3)]";
+    return "shadow-[0_0_1.25rem_rgba(var(--p-purple-rgb),0)]";
+  }, [open]);
+
+  const opacity = useMemo(() => {
+    if (open) return "opacity-100";
+    return "opacity-0";
+  }, [open]);
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 transition-opacity duration-200 ${
-        isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-      }`}
-      onClick={onClose}
+      className={`
+        flex items-center justify-center
+        fixed z-30 top-0 left-0 w-full h-full
+        ${open ? "pointer-events-auto" : "pointer-events-none"}
+      `}
     >
       <div
-        className={`bg-white rounded-lg shadow-lg p-6 w-[90%] max-w-md relative transition-all duration-200 transform ${
-          isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"
-        }`}
-        onClick={(e) => e.stopPropagation()} // 阻止点击内容关闭
+        className={`
+          bg-white transition-all duration-100 rounded-2xl flex flex-col
+          max-h-[calc(100vh-3rem*2)] px-9 py-6 ${opacity} ${shadow}
+        `}
       >
-        <button
-          onClick={onClose}
-          className="absolute top-2 right-2 text-gray-400 hover:text-black text-xl"
-        >
-          ×
-        </button>
-        {children}
+        {/* head */}
+        <div className="flex items-start justify-between">
+          <h3 className="text-base text-[var(--c2)] mb-4">{title}</h3>
+          <button
+            onClick={() => setState(null)}
+            className="p-2.5 mt-[-0.25rem] mr-[-0.625rem] cursor-pointer"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+        <div className="overflow-y-auto">{children}</div>
       </div>
+      <div
+        className={`
+          fixed z-[-1] top-0 left-0 w-full h-full 
+          transition duration-500
+          ${
+            open ? "bg-[rgba(var(--c1-rgb),0.2)]" : "bg-[rgba(var(--c1-rgb),0)]"
+          }
+        `}
+        onClick={() => setState(null)}
+      />
     </div>
   );
 }

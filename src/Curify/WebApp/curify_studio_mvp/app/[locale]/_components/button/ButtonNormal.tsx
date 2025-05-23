@@ -5,35 +5,36 @@ interface Props {
     | "no-bg"
     | "no-border"
     | "no-hover"
-    | "custom"
+    | "no-padding"
   )[];
+  className?: string;
   onClick: () => void;
   children: React.ReactNode;
 }
 
 export default function BtnN(props: Props) {
-  const { disabled, whiteConfig, onClick, children } = props;
+  const { disabled, whiteConfig, className, onClick, children } = props;
 
-  let styles = "";
+  let classes = "";
   if (whiteConfig) {
-    styles = `text-[var(--c2)]`;
+    classes = `text-[var(--c2)]`;
     if (!whiteConfig.includes("no-highlight")) {
-      styles = `${styles} hover:text-[var(--p-blue)]`;
+      classes = `${classes} hover:text-[var(--p-blue)]`;
     }
     if (!whiteConfig.includes("no-bg")) {
-      styles = `${styles} bg-white`;
+      classes = `${classes} bg-white`;
     }
     if (!whiteConfig.includes("no-border")) {
-      styles = `${styles} shadow-[inset_0_0_0_1px_rgba(var(--p-purple-rgb),1)]`;
+      classes = `${classes} shadow-[inset_0_0_0_1px_var(--p-purple)]`;
     }
     if (!whiteConfig.includes("no-hover")) {
-      styles = `${styles} hover:bg-[rgba(var(--c1-rgb),0.03)]`;
+      classes = `${classes} hover:bg-[rgba(var(--c1-rgb),0.03)]`;
     }
-    if (!whiteConfig.includes("custom")) {
-      styles = `${styles} px-5 py-3`;
+    if (!whiteConfig.includes("no-padding")) {
+      classes = `${classes} px-5 py-3`;
     }
   } else {
-    styles = `text-white bg-[var(--p-blue)] hover:bg-[var(--p-blue-hover)] px-5 py-3`;
+    classes = `text-white bg-[var(--p-blue)] hover:bg-[var(--p-blue-hover)] px-5 py-3`;
   }
 
   return (
@@ -41,11 +42,13 @@ export default function BtnN(props: Props) {
       className={`
         cursor-pointer
         transition duration-100
-        ${styles}
+        ${classes}
         font-medium text-sm rounded-lg
+        ${className}
+
         disabled:bg-white
         disabled:text-[var(--c4)]
-        disabled:shadow-[inset_0_0_0_1px_rgba(var(--c4-rgb),1)]
+        disabled:shadow-[inset_0_0_0_1px_var(--c4)]
         disabled:cursor-not-allowed
       `}
       disabled={disabled}

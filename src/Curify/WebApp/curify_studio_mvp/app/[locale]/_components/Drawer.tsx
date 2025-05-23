@@ -48,7 +48,7 @@ export default function Drawer(props: Props) {
     <div
       className={`
         flex items-center justify-end
-        fixed z-11 top-0 left-0 w-full h-full
+        fixed z-20 top-0 left-0 w-full h-full
         ${open ? "pointer-events-auto" : "pointer-events-none"}
       `}
     >

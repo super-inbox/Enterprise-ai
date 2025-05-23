@@ -1,11 +1,11 @@
 "use client";
 
-import Drawer from "../../_layout_components/Drawer";
+import Drawer from "../../_components/Drawer";
 import { useAtom } from "jotai";
-import { drawerAtom, DrawerType } from "@/app/atoms/atoms";
+import { drawerAtom } from "@/app/atoms/atoms";
 import Image from "next/image";
 import Input from "../../_components/Input";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import BtnN from "../../_components/button/ButtonNormal";
 import Link from "next/link";
 import Icon from "../../_components/Icon";

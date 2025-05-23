@@ -2,7 +2,7 @@
 
 import { useAtom } from "jotai";
 import { drawerAtom } from "@/app/atoms/atoms";
-import Drawer from "../../_layout_components/Drawer";
+import Drawer from "../../_components/Drawer";
 import BtnN from "../../_components/button/ButtonNormal";
 import Icon from "../../_components/Icon";
 import Input from "../../_components/Input";

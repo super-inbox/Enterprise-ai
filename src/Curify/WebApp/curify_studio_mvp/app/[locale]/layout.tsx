@@ -12,6 +12,9 @@ import { AuthProvider } from "./authProvider";
 import "../globals.css";
 import Header from "./_layout_components/Header";
 import Footer from "./_layout_components/Footer";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../api/auth/[...nextauth]/route";
+import AppWrapper from "./_layout_components/AppWrapper";
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -36,6 +39,8 @@ interface Props {
 export default async function LocaleLayout(props: Props) {
   const { children, params } = props;
 
+  const session = await getServerSession(authOptions); // 服务端获取用户信息
+
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -50,10 +55,12 @@ export default async function LocaleLayout(props: Props) {
         />
         <AuthProvider>
           <NextIntlClientProvider>
-            <Header />
-            {children}
-            <Toaster />
-            <Footer />
+            <AppWrapper user={session?.user || null}>
+              <Header />
+              {children}
+              <Toaster />
+              <Footer />
+            </AppWrapper>
           </NextIntlClientProvider>
         </AuthProvider>
       </body>

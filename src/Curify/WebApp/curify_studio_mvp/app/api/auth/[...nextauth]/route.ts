@@ -78,9 +78,9 @@ export const authOptions = {
       }
       return session;
     },
-    async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
-      console.log("Redirecting to:", `${baseUrl}/main`);
-      return `${baseUrl}/main`;
+    async redirect(res: { url: string; baseUrl: string }) {
+      console.log("Redirecting to:", `${res.baseUrl}/main`);
+      return `${res.baseUrl}/main`;
     },
   },
 };

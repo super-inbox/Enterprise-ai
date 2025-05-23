@@ -1,8 +1,11 @@
-import type { NextConfig } from 'next';
-import createNextIntlPlugin from 'next-intl/plugin';
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // 换成真实的后记得删掉
+  images: {
+    domains: ["lh3.googleusercontent.com"],
+  },
 };
 
 const withNextIntl = createNextIntlPlugin();

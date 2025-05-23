@@ -1,21 +1,17 @@
 declare interface Response {
-  message: string; 
+  message: string;
   code: number;
   data: { [key: string]: any };
 }
 
 declare namespace User {
   interface Info {
-    id: string;
-    name: string;
-    avator: string;
-    email: string;
-    credits: {
-      paidCredits: number;
-      freeCredits: number;
-      plan: string;
-    };
-    projects: Video.Info[];
+    id?: string;
+    name?: string | null;
+    image?: string | null;
+    email?: string | null;
+    credits?: number;
+    projects?: Video.Info[];
   }
 }
 
