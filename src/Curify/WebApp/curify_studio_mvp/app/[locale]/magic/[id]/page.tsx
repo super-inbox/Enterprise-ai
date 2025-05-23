@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import Loading from "../Loading";
 
 interface Segment {
   start: string;
@@ -20,14 +21,13 @@ type ProcessState =
   | "Preprocess"
   | "Transcribing"
   | "Translating"
-  | "Dubbing"
-  | null;
+  | "Dubbing";
 
 export default function Magic() {
   const params = useParams();
   const id = params.id;
 
-  const [state, setState] = useState<ProcessState>(null);
+  const [state, setState] = useState<ProcessState>('Preprocess');
   const [process, setProcess] = useState(0);
   const [data, setData] = useState<TranslationData | null>(null);
   const [tab, setTab] = useState<"Original" | "Translated">("Original");
@@ -77,6 +77,8 @@ export default function Magic() {
   // }
 
   return (
-    <div></div>
+    <div className="w-full h-screen flex items-center justify-center">
+      <Loading />
+    </div>
   );
 }

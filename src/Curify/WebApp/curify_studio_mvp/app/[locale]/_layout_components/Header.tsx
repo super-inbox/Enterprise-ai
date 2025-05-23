@@ -34,19 +34,21 @@ export default function Header() {
             <div></div>
           </div>
         ) : (
-          <BtnN
-            whiteConfig={["no-border", "no-hover"]}
-            onClick={() => {
-              setHeaderState("in");
-              setDrawerState("signin");
-              router.replace("/main");
-            }}
-          >
-            <div className="flex items-center">
-              <Icon size={"3_5"} name="arrow_left" />
-              <p className="ml-5">{headerState}</p>
-            </div>
-          </BtnN>
+          <div className="-ml-5">
+            <BtnN
+              whiteConfig={["no-border", "no-hover"]}
+              onClick={() => {
+                setHeaderState("in");
+                setDrawerState("signin");
+                router.replace("/main");
+              }}
+            >
+              <div className="flex items-center">
+                <Icon size={"3_5"} name="arrow_left" />
+                <p className="ml-5">{headerState}</p>
+              </div>
+            </BtnN>
+          </div>
         )}
 
         {/* 操作区 */}
