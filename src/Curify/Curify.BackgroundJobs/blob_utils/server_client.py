@@ -11,10 +11,19 @@ if not container_client.exists:
 
 # Create a local directory to hold blob data
 MAX_VERSIONS = 5
-CACHE_DIR = "./video_cache"
-if not os.path.exists(CACHE_DIR):
-    os.mkdir(CACHE_DIR)
+CACHE_DIR = "/tmp/video_cache"
 
+# Check if it exists and create if not
+# Using os.makedirs is slightly safer as it creates parent dirs if needed
+# and doesn't error if the directory already exists by default (Python 3.2+)
+# or you can use os.makedirs(CACHE_DIR, exist_ok=True)
+if not os.path.exists(CACHE_DIR):
+    try:
+        os.makedirs(CACHE_DIR)
+        print(f"Successfully created cache directory: {CACHE_DIR}") # Optional: for logging
+    except OSError as e:
+        # Log the error but maybe continue if cache is not absolutely critical?
+        print(f"Error creating cache directory {CACHE_DIR}: {e}")
 
 def download_blob(family_id, source_id, file_name):
     blob_client = container_client.get_blob_client(blob=file_name)
