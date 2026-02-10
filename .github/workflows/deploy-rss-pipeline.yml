@@ -8,6 +8,7 @@ on:
       - 'src/ml_model/rss_pipeline.ipynb'
       - '.github/workflows/deploy-rss-pipeline.yml'
       - 'src/ml_model/rss-pipeline.yml'
+      - 'src/ml_model/rss_components/**'
 
 jobs:
   run-azure-ml-pipeline:
@@ -15,19 +16,38 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v3
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v4
         with:
-          python-version: '3.8'  # Specify the Python version you need
+          python-version: '3.8'
 
-      - name: Install dependencies
+      - name: Install Azure CLI and ML extension
         run: |
-          pip install azureml-sdk papermill  # Install Azure ML SDK and Papermill
+          curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+          az extension add -n ml -y
 
-      - name: Run Jupyter Notebook
-        uses: yaananth/run-notebook@v2
-        with:
-          notebook: "src/ml_model/rss_pipeline.ipynb"  # Path to your notebook
-          isReport: false  # Set to true if you want to treat the notebook as a report
+      - name: Run Azure ML Pipeline
+        run: |
+          # Set Azure subscription
+          az account set --subscription ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          
+          # Install required Python packages
+          pip install azure-ai-ml azure-identity
+          
+          # Run the notebook using papermill
+          pip install papermill
+          papermill src/ml_model/rss_pipeline.ipynb output.ipynb -k python3
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          RESOURCE_GROUP: ${{ secrets.RESOURCE_GROUP }}
+          WORKSPACE_NAME: ${{ secrets.WORKSPACE_NAME }}
