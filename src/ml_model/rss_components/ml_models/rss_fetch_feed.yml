@@ -1,0 +1,19 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+name: fetch_feed_topic
+display_name: fetch and save rss feed data
+version: 29
+type: command
+inputs:
+  output_suffix:
+    type: string
+    default: test-2026-02-10
+outputs:
+  crawled_path:
+    type: uri_folder
+    mode: rw_mount
+code: .
+environment: azureml:rss-env:14
+command: >-
+  python rss_fetch_feed.py 
+  --output_suffix ${{inputs.output_suffix}}
+  --crawled_path ${{outputs.crawled_path}}
